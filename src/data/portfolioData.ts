@@ -92,7 +92,8 @@ export interface PrincipleItem {
 }
 
 export const HERO_IMAGE = '/src/assets/images/hero_growth_atelier_1796130199224.jpg';
-export const PORTRAIT_IMAGE = '/src/assets/brand/portrait.webp';
+export const PORTRAIT_IMAGE = '/assets/aistudio/Professional_Black_Man_Studio_Headshot_1549d1a0.png';
+export const ABOUT_PORTRAIT_IMAGE = '/assets/aistudio/Professional_Black_Man_Studio_Headshot_1549d1a0.png';
 export const LOGO_MARK_IMAGE = '/src/assets/brand/logo-mark.webp';
 
 export const TRUST_STATS = [

@@ -2,6 +2,7 @@ import { type FormEvent, useState } from 'react';
 import {
   ArrowRight,
   ArrowUpRight,
+  BadgeCheck,
   Check,
   CheckCircle2,
   ChevronDown,
@@ -11,6 +12,7 @@ import {
 } from 'lucide-react';
 import {
   ABOUT_EXPERTISE,
+  ABOUT_PORTRAIT_IMAGE,
   ABOUT_PRINCIPLES,
   ABOUT_TOOLS,
   CLIENT_REVIEWS,
@@ -20,7 +22,6 @@ import {
   INDUSTRY_PROJECTS,
   type IndustryProject,
   PACKAGES,
-  PORTRAIT_IMAGE,
   PROCESS_STEPS,
   SERVICES,
 } from '../data/portfolioData';
@@ -299,31 +300,42 @@ export function AboutPage({ onOpenAudit }: { onOpenAudit: (pkg?: string, free?: 
             </div>
           </div>
 
-          <div className="lg:col-span-5">
-            <TiltCard maxTilt={4} className="p-2.5">
-              <div className="relative aspect-square overflow-hidden rounded-xl bg-[#1a1325]">
-                {!portraitBroken ? (
-                  <img
-                    src={PORTRAIT_IMAGE}
-                    alt="Rabiu Yusuf in a navy suit and white shirt"
-                    referrerPolicy="no-referrer"
-                    onError={() => setPortraitBroken(true)}
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#231936] to-[#120d1a] p-6 text-center">
-                    <p className="font-serif text-2xl text-[#f3eff9]">Rabiu Yusuf</p>
-                  </div>
-                )}
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#120d1a]/80 via-transparent to-transparent" />
-                <div className="absolute inset-x-5 bottom-5">
-                  <p className="text-xs font-semibold text-[#b9f34c]">Founder · Rabiu Yustech</p>
-                  <p className="mt-1 text-xs text-[#e6ddf4]">
-                    eCommerce Growth &amp; Market Research Specialist
-                  </p>
+          <div className="flex flex-col items-center justify-center lg:col-span-5">
+            <div className="relative aspect-square w-64 sm:w-76 lg:w-[340px]">
+              <div
+                aria-label="Verified Pro Specialist"
+                className="absolute right-[4%] top-[8%] z-20 inline-flex items-center gap-1.5 rounded-md border border-[#b9f34c]/80 bg-[#120d1a] px-2.5 py-1 shadow-[0_6px_18px_rgba(0,0,0,0.78)]"
+              >
+                <BadgeCheck className="size-3.5 text-[#b9f34c]" aria-hidden="true" />
+                <span className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[#b9f34c]">
+                  PRO
+                </span>
+              </div>
+
+              <div className="h-full w-full rounded-full border-2 border-[#9b6bff]/55 bg-[#1a1325] p-2 shadow-[0_18px_45px_rgba(0,0,0,0.65)]">
+                <div className="relative h-full w-full overflow-hidden rounded-full bg-[#120d1a] ring-1 ring-[#d6c6f0]/25">
+                  {!portraitBroken ? (
+                    <img
+                      src={ABOUT_PORTRAIT_IMAGE}
+                      alt="Rabiu Yusuf — Pro eCommerce Growth Specialist"
+                      onError={() => setPortraitBroken(true)}
+                      className="h-full w-full object-cover object-top"
+                    />
+                  ) : (
+                    <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#231936] to-[#120d1a] p-6 text-center">
+                      <p className="font-serif text-2xl text-[#f3eff9]">Rabiu Yusuf</p>
+                    </div>
+                  )}
                 </div>
               </div>
-            </TiltCard>
+            </div>
+
+            <div className="mt-5 text-center">
+              <p className="text-xs font-semibold text-[#b9f34c]">Founder · Rabiu Yustech</p>
+              <p className="mt-1 text-xs text-[#e6ddf4]">
+                eCommerce Growth &amp; Market Research Specialist
+              </p>
+            </div>
           </div>
         </div>
       </section>

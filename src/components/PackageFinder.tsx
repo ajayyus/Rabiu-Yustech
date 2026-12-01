@@ -124,12 +124,12 @@ export function PackageFinder({ onSelectPackage }: PackageFinderProps) {
                 <span className="tabular-nums text-[#b5abc7]">{recommended.delivery}</span>
               </div>
               <h3 className="display-h3 mt-3 text-[#f3eff9]">{recommended.name}</h3>
-              <div className="mt-2 flex items-baseline gap-2.5">
-                <span className="tabular-nums text-2xl font-semibold text-[#b9f34c]">
+              <div className="mt-2.5 flex items-baseline gap-2.5">
+                <span className="tabular-nums text-3xl font-bold tracking-tight text-[#b9f34c]">
                   {recommended.priceLabel}
                 </span>
                 {recommended.originalPrice && (
-                  <span className="tabular-nums text-xs text-[#847899] line-through">
+                  <span className="tabular-nums text-sm font-medium text-[#847899] line-through">
                     {recommended.originalPrice}
                   </span>
                 )}
@@ -183,12 +183,12 @@ export function PackageFinder({ onSelectPackage }: PackageFinderProps) {
                     </div>
 
                     <h3 className="display-h3 mt-3 text-[#f3eff9]">{pkg.name}</h3>
-                    <div className="mt-2 flex items-baseline gap-2.5">
-                      <span className="tabular-nums text-2xl font-semibold text-[#b9f34c]">
+                    <div className="mt-2.5 flex items-baseline gap-2.5">
+                      <span className="tabular-nums text-3xl font-bold tracking-tight text-[#b9f34c]">
                         {pkg.priceLabel}
                       </span>
                       {pkg.originalPrice && (
-                        <span className="tabular-nums text-xs text-[#847899] line-through">
+                        <span className="tabular-nums text-sm font-medium text-[#847899] line-through">
                           {pkg.originalPrice}
                         </span>
                       )}

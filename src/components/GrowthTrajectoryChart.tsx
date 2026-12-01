@@ -122,8 +122,8 @@ export function GrowthTrajectoryChart({ points, mode }: GrowthTrajectoryChartPro
               x={pt.x}
               y={height - 2}
               textAnchor="middle"
-              className="fill-[#847899] text-[10px]"
-              style={{ fontFamily: 'var(--font-mono)' }}
+              className="fill-[#847899] text-[10px] font-medium"
+              style={{ fontFamily: 'var(--font-ui)' }}
             >
               {points[idx].label}
             </text>

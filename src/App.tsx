@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowRight,
   ArrowUpRight,
+  BadgeCheck,
   Check,
   ChevronRight,
   Menu,
@@ -277,42 +278,53 @@ export default function App() {
                         </p>
                       </div>
 
-                      {/* Right Column: Original Rabiu Yusuf Portrait Frame */}
+                      {/* Right Column: Circular Rabiu Yusuf Portrait Frame with Edge Pro Badge */}
                       <motion.div
                         initial={reducedMotion ? false : { opacity: 0, y: 18 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
-                        className="lg:col-span-5"
+                        className="flex flex-col items-center justify-center lg:col-span-5"
                       >
-                        <TiltCard maxTilt={4} className="h-full min-h-[320px] border-[#d6c6f0]/18 p-2.5">
-                          <div className="relative h-full min-h-[310px] w-full overflow-hidden rounded-xl bg-[#1a1325]">
-                            {!portraitBroken ? (
-                              <img
-                                src={PORTRAIT_IMAGE}
-                                alt="Rabiu Yusuf in a navy suit and white shirt"
-                                referrerPolicy="no-referrer"
-                                onError={() => setPortraitBroken(true)}
-                                className="h-full w-full object-cover object-top"
-                              />
-                            ) : (
-                              <div className="flex h-full w-full flex-col justify-end bg-gradient-to-br from-[#231936] to-[#120d1a] p-6">
-                                <span className="eyebrow text-[#b9f34c]">Rabiu Yustech</span>
-                                <p className="mt-2 font-serif text-2xl text-[#f3eff9]">
-                                  Discover · Rank · Convert · Retain
-                                </p>
-                              </div>
-                            )}
-                            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#120d1a]/92 via-[#120d1a]/25 to-transparent" />
-                            <div className="absolute inset-x-5 bottom-5">
-                              <p className="text-xs font-medium text-[#b9f34c]">
-                                SEO &amp; GEO · Social Commerce · Shopify CRO
-                              </p>
-                              <p className="mt-1 font-serif text-lg text-[#f3eff9]">
-                                Rabiu Yusuf — eCommerce Growth Specialist
-                              </p>
+                        <div className="relative aspect-square w-64 sm:w-76 lg:w-[340px]">
+                          <div
+                            aria-label="Verified Pro Specialist"
+                            className="absolute right-[4%] top-[8%] z-20 inline-flex items-center gap-1.5 rounded-md border border-[#b9f34c]/80 bg-[#120d1a] px-2.5 py-1 shadow-[0_6px_18px_rgba(0,0,0,0.78)]"
+                          >
+                            <BadgeCheck className="size-3.5 text-[#b9f34c]" aria-hidden="true" />
+                            <span className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[#b9f34c]">
+                              PRO
+                            </span>
+                          </div>
+
+                          <div className="h-full w-full rounded-full border-2 border-[#9b6bff]/55 bg-[#1a1325] p-2 shadow-[0_18px_45px_rgba(0,0,0,0.65)]">
+                            <div className="relative h-full w-full overflow-hidden rounded-full bg-[#120d1a] ring-1 ring-[#d6c6f0]/25">
+                              {!portraitBroken ? (
+                                <img
+                                  src={PORTRAIT_IMAGE}
+                                  alt="Rabiu Yusuf — Pro eCommerce Growth Specialist"
+                                  onError={() => setPortraitBroken(true)}
+                                  className="h-full w-full object-cover object-top"
+                                />
+                              ) : (
+                                <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#231936] to-[#120d1a] p-6 text-center">
+                                  <span className="eyebrow text-[#b9f34c]">Rabiu Yustech</span>
+                                  <p className="mt-2 font-serif text-xl text-[#f3eff9]">
+                                    Discover · Rank · Convert
+                                  </p>
+                                </div>
+                              )}
                             </div>
                           </div>
-                        </TiltCard>
+                        </div>
+
+                        <div className="mt-5 text-center">
+                          <p className="font-serif text-lg text-[#f3eff9]">
+                            Rabiu Yusuf — eCommerce Growth Specialist
+                          </p>
+                          <p className="mt-1 text-xs font-medium text-[#b9f34c]">
+                            SEO &amp; GEO · Social Commerce · Shopify CRO
+                          </p>
+                        </div>
                       </motion.div>
                     </div>
 
@@ -323,7 +335,7 @@ export default function App() {
                           key={stat.id}
                           className="rounded-lg border border-[#d6c6f0]/20 bg-[#171022]/90 p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition-colors hover:border-[#9b6bff]/55"
                         >
-                          <p className="text-3xl font-semibold text-[#b9f34c]">
+                          <p className="text-3xl font-bold tracking-tight text-[#b9f34c]">
                             {stat.id === 'audit' ? (
                               <span className="tabular-nums">Free</span>
                             ) : (
