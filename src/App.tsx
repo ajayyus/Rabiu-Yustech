@@ -7,6 +7,7 @@ import {
   ChevronRight,
   Menu,
   MessageCircle,
+  MessageSquare,
   Star,
   X,
 } from 'lucide-react';
@@ -61,6 +62,9 @@ const FaqPage = lazy(() => import('./components/Pages').then((m) => ({ default: 
 const ContactPage = lazy(() =>
   import('./components/Pages').then((m) => ({ default: m.ContactPage }))
 );
+const LiveChatWidget = lazy(() =>
+  import('./components/LiveChatWidget').then((m) => ({ default: m.LiveChatWidget }))
+);
 
 type PageRoute = 'home' | 'work' | 'services' | 'packages' | 'about' | 'reviews' | 'faq' | 'contact';
 
@@ -71,6 +75,7 @@ const NAV_ITEMS: { id: PageRoute; label: string }[] = [
   { id: 'about', label: 'About' },
   { id: 'reviews', label: 'Reviews' },
   { id: 'faq', label: 'FAQ' },
+  { id: 'contact', label: 'Contact' },
 ];
 
 const MARQUEE_ITEMS = [
@@ -96,6 +101,10 @@ export default function App() {
   const [logoBroken, setLogoBroken] = useState(false);
   const [activeServiceId, setActiveServiceId] = useState<string>(SERVICES[0].id);
   const [selectedProject, setSelectedProject] = useState<IndustryProject | null>(null);
+  const [liveChatOpen, setLiveChatOpen] = useState(false);
+  const [gmailPrefill, setGmailPrefill] = useState<
+    { to?: string; subject?: string; body?: string } | undefined
+  >(undefined);
   const [modalState, setModalState] = useState<{
     open: boolean;
     packageName: string;
@@ -105,6 +114,14 @@ export default function App() {
     packageName: 'Free Store & SEO Audit',
     isFreeAudit: true,
   });
+
+  const openGmailCompose = (prefill: { to?: string; subject?: string; body?: string }) => {
+    setGmailPrefill(prefill);
+    navigateTo('contact');
+    setTimeout(() => {
+      document.getElementById('gmail-hub')?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
+    }, 120);
+  };
 
   useEffect(() => {
     const onHashChange = () => setPage(getInitialRoute());
@@ -814,7 +831,12 @@ export default function App() {
 
                 {page === 'faq' && <FaqPage onOpenAudit={openAuditModal} />}
 
-                {page === 'contact' && <ContactPage />}
+                {page === 'contact' && (
+                  <ContactPage
+                    initialGmailCompose={gmailPrefill}
+                    onOpenLiveChat={() => setLiveChatOpen(true)}
+                  />
+                )}
               </Suspense>
             )}
           </div>
@@ -893,6 +915,8 @@ export default function App() {
             onClose={() => setModalState((prev) => ({ ...prev, open: false }))}
             initialPackage={modalState.packageName}
             initialIsFreeAudit={modalState.isFreeAudit}
+            onSendViaGmail={openGmailCompose}
+            onOpenLiveChat={() => setLiveChatOpen(true)}
           />
         </Suspense>
       )}
@@ -906,6 +930,31 @@ export default function App() {
           />
         </Suspense>
       )}
+
+      {liveChatOpen && (
+        <Suspense fallback={null}>
+          <LiveChatWidget
+            isOpen={liveChatOpen}
+            onClose={() => setLiveChatOpen(false)}
+            onOpenGmailCompose={openGmailCompose}
+          />
+        </Suspense>
+      )}
+
+      <button
+        type="button"
+        onClick={() => setLiveChatOpen((prev) => !prev)}
+        aria-expanded={liveChatOpen}
+        aria-label={liveChatOpen ? 'Close live chat' : 'Open live chat or WhatsApp'}
+        className="group fixed bottom-4 right-4 z-[60] inline-flex items-center gap-2.5 rounded-full border border-[#b9f34c]/70 bg-[#120d1a] px-4 py-3 text-xs font-semibold text-[#f3eff9] shadow-[0_14px_34px_rgba(0,0,0,0.65)] transition-colors hover:border-[#b9f34c] hover:bg-[#b9f34c] hover:text-[#120d1a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b9f34c] sm:bottom-6 sm:right-6"
+      >
+        <span className="relative flex size-2.5" aria-hidden="true">
+          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#b9f34c] opacity-75" />
+          <span className="relative inline-flex size-2.5 rounded-full bg-[#b9f34c]" />
+        </span>
+        <MessageSquare className="size-4 text-[#b9f34c] group-hover:text-current" aria-hidden="true" />
+        <span>{liveChatOpen ? 'Close Chat' : 'Live Chat · WhatsApp'}</span>
+      </button>
     </div>
   );
 }

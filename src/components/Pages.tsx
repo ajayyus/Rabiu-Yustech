@@ -1,4 +1,4 @@
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, lazy, Suspense, useState } from 'react';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -39,6 +39,10 @@ import {
 } from './SocialIcons';
 import { TiltCard } from './TiltCard';
 import { TransformationSection } from './TransformationSection';
+
+const GmailWorkspacePanel = lazy(() =>
+  import('./GmailWorkspacePanel').then((m) => ({ default: m.GmailWorkspacePanel }))
+);
 
 interface SharedPageProps {
   onOpenAudit: (packageName?: string, isFreeAudit?: boolean) => void;
@@ -675,7 +679,19 @@ export function FaqPage({ onOpenAudit }: { onOpenAudit: (pkg?: string, free?: bo
   );
 }
 
-export function ContactPage() {
+export interface GmailComposePrefill {
+  to?: string;
+  subject?: string;
+  body?: string;
+}
+
+export function ContactPage({
+  initialGmailCompose,
+  onOpenLiveChat,
+}: {
+  initialGmailCompose?: GmailComposePrefill;
+  onOpenLiveChat?: () => void;
+} = {}) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [storeUrl, setStoreUrl] = useState('');
@@ -685,6 +701,9 @@ export function ContactPage() {
   const [challenge, setChallenge] = useState('');
   const [error, setError] = useState('');
   const [submitted, setSubmitted] = useState(false);
+  const [composePrefill, setComposePrefill] = useState<GmailComposePrefill | undefined>(
+    initialGmailCompose
+  );
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -861,13 +880,37 @@ export function ContactPage() {
                       <MessageCircle className="size-4" aria-hidden="true" />
                       <span>Send via WhatsApp</span>
                     </a>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setComposePrefill({
+                          to: CONTACT_LINKS.email,
+                          subject: `Project Inquiry: ${storeUrl}`,
+                          body: `Hi Rabiu,\n\nName: ${name}\nReply Email: ${email}\nStore URL: ${storeUrl}\nPlatform: ${platform}\nPackage: ${pkg}\nFocus Area: ${interest}\n\nChallenge / Goals:\n${challenge}`,
+                        });
+                        document.getElementById('gmail-hub')?.scrollIntoView({ behavior: 'smooth' });
+                      }}
+                      className="inline-flex items-center gap-2 rounded-lg bg-[#9b6bff] px-5 py-2.5 text-xs font-semibold text-[#120d1a] hover:bg-[#ae87ff]"
+                    >
+                      <Mail className="size-4" aria-hidden="true" />
+                      <span>Send via Gmail</span>
+                    </button>
+                    {onOpenLiveChat && (
+                      <button
+                        type="button"
+                        onClick={onOpenLiveChat}
+                        className="inline-flex items-center gap-2 rounded-lg border border-[#b9f34c]/40 px-5 py-2.5 text-xs font-medium text-[#b9f34c] hover:bg-[#b9f34c]/10"
+                      >
+                        <span>Start Live Website Chat</span>
+                      </button>
+                    )}
                     <a
                       href={`mailto:${CONTACT_LINKS.email}?subject=${encodeURIComponent(
                         `Project Inquiry: ${storeUrl}`
                       )}&body=${waText}`}
                       className="inline-flex items-center gap-2 rounded-lg border border-[#d6c6f0]/20 px-5 py-2.5 text-xs font-medium text-[#f3eff9]"
                     >
-                      <span>Open Email Client</span>
+                      <span>Open Email App</span>
                     </a>
                   </div>
                 </div>
@@ -978,6 +1021,42 @@ export function ContactPage() {
               </ol>
             </div>
           </div>
+        </div>
+
+        {/* Integrated Gmail Workspace */}
+        <div id="gmail-hub" className="mt-14 scroll-mt-24 border-t border-[#d6c6f0]/12 pt-12">
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="eyebrow text-[#9b6bff]">Direct Google Workspace Integration</p>
+              <h2 className="display-h2 mt-2 text-[#f3eff9]">
+                Read &amp; Send via <em className="italic font-normal text-[#b9f34c]">Gmail</em>.
+              </h2>
+              <p className="mt-2 max-w-2xl text-sm text-[#b5abc7]">
+                Connect Gmail to view incoming client/audit emails, save drafts, or send inquiry
+                messages directly through Gmail with explicit confirmation before sending.
+              </p>
+            </div>
+            {onOpenLiveChat && (
+              <button
+                type="button"
+                onClick={onOpenLiveChat}
+                className="inline-flex items-center gap-2 rounded-lg border border-[#b9f34c]/45 bg-[#b9f34c]/10 px-4 py-2.5 text-xs font-semibold text-[#b9f34c] hover:bg-[#b9f34c] hover:text-[#120d1a]"
+              >
+                <MessageCircle className="size-4" aria-hidden="true" />
+                <span>Open Live Chat · WhatsApp</span>
+              </button>
+            )}
+          </div>
+
+          <Suspense
+            fallback={
+              <div className="glass-card rounded-2xl p-8 text-xs text-[#b5abc7]" aria-busy="true">
+                Loading Gmail Workspace...
+              </div>
+            }
+          >
+            <GmailWorkspacePanel initialCompose={composePrefill ?? initialGmailCompose} />
+          </Suspense>
         </div>
       </section>
     </div>

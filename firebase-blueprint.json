@@ -1,0 +1,156 @@
+{
+  "entities": {
+    "ChatThread": {
+      "title": "ChatThread",
+      "description": "A persistent live website chat session between a store visitor and Rabiu Yustech, supporting direct WhatsApp handoff.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the visitor who owns this thread.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerName": {
+          "type": "string",
+          "description": "Display name of the visitor.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "ownerEmail": {
+          "type": "string",
+          "description": "Verified Google email address of the visitor.",
+          "minLength": 3,
+          "maxLength": 180
+        },
+        "storeUrl": {
+          "type": "string",
+          "description": "Optional store URL provided by the visitor.",
+          "maxLength": 240
+        },
+        "topic": {
+          "type": "string",
+          "description": "Conversation topic or audit category.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "status": {
+          "type": "string",
+          "description": "Current lifecycle status of the live chat thread.",
+          "enum": ["open", "whatsapp_handoff", "resolved"]
+        },
+        "lastMessagePreview": {
+          "type": "string",
+          "description": "Latest message preview shown in the specialist inbox.",
+          "maxLength": 300
+        },
+        "messageCount": {
+          "type": "integer",
+          "description": "Total count of messages recorded in the thread."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the thread was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the thread was last updated."
+        }
+      },
+      "required": [
+        "ownerId",
+        "ownerName",
+        "ownerEmail",
+        "storeUrl",
+        "topic",
+        "status",
+        "lastMessagePreview",
+        "messageCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "An individual real-time chat message inside a ChatThread.",
+      "type": "object",
+      "properties": {
+        "threadId": {
+          "type": "string",
+          "description": "Parent ChatThread document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "threadOwnerId": {
+          "type": "string",
+          "description": "UID of the parent thread owner for zero-get secure list queries.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "senderId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the message author.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "senderName": {
+          "type": "string",
+          "description": "Display name of the message author.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "senderRole": {
+          "type": "string",
+          "description": "Whether sent by the website visitor or the eCommerce specialist.",
+          "enum": ["visitor", "specialist"]
+        },
+        "text": {
+          "type": "string",
+          "description": "Message body text.",
+          "minLength": 1,
+          "maxLength": 1500
+        },
+        "channel": {
+          "type": "string",
+          "description": "Whether posted via web chat or logged as a WhatsApp handoff transition.",
+          "enum": ["web", "whatsapp_handoff"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the message was created."
+        }
+      },
+      "required": [
+        "threadId",
+        "threadOwnerId",
+        "senderId",
+        "senderName",
+        "senderRole",
+        "text",
+        "channel",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/chatThreads/{threadId}": {
+      "schema": {
+        "$ref": "#/entities/ChatThread"
+      },
+      "description": "Visitor live chat threads keyed by visitor UID for strict isolation and real-time sync."
+    },
+    "/chatThreads/{threadId}/messages/{messageId}": {
+      "schema": {
+        "$ref": "#/entities/ChatMessage"
+      },
+      "description": "Ordered real-time chat messages within a specific ChatThread."
+    }
+  }
+}

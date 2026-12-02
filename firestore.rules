@@ -1,0 +1,184 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerified() && request.auth.token.email == 'rabiuyustech3@gmail.com';
+    }
+
+    function isValidChatThread(data) {
+      return data.keys().hasAll([
+          'ownerId',
+          'ownerName',
+          'ownerEmail',
+          'storeUrl',
+          'topic',
+          'status',
+          'lastMessagePreview',
+          'messageCount',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'ownerName',
+          'ownerEmail',
+          'storeUrl',
+          'topic',
+          'status',
+          'lastMessagePreview',
+          'messageCount',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerName is string && data.ownerName.size() >= 1 && data.ownerName.size() <= 120
+        && data.ownerEmail is string && data.ownerEmail.size() >= 3 && data.ownerEmail.size() <= 180
+        && data.storeUrl is string && data.storeUrl.size() <= 240
+        && data.topic is string && data.topic.size() >= 1 && data.topic.size() <= 120
+        && data.status is string && data.status in ['open', 'whatsapp_handoff', 'resolved']
+        && data.lastMessagePreview is string && data.lastMessagePreview.size() <= 300
+        && data.messageCount is int && data.messageCount >= 0 && data.messageCount <= 10000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidChatMessage(data, threadId) {
+      return data.keys().hasAll([
+          'threadId',
+          'threadOwnerId',
+          'senderId',
+          'senderName',
+          'senderRole',
+          'text',
+          'channel',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'threadId',
+          'threadOwnerId',
+          'senderId',
+          'senderName',
+          'senderRole',
+          'text',
+          'channel',
+          'createdAt'
+        ])
+        && isValidId(data.threadId) && data.threadId == threadId
+        && isValidId(data.threadOwnerId)
+        && isValidId(data.senderId) && data.senderId == request.auth.uid
+        && data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 120
+        && data.senderRole is string && data.senderRole in ['visitor', 'specialist']
+        && data.text is string && data.text.size() >= 1 && data.text.size() <= 1500
+        && data.channel is string && data.channel in ['web', 'whatsapp_handoff']
+        && data.createdAt is timestamp && data.createdAt == request.time;
+    }
+
+    match /test/{docId} {
+      allow get: if isVerified() && isValidId(docId);
+    }
+
+    match /chatThreads/{threadId} {
+      allow get: if isVerified()
+        && isValidId(threadId)
+        && (existing().ownerId == request.auth.uid || isAdmin());
+
+      allow list: if isVerified()
+        && (existing().ownerId == request.auth.uid || isAdmin());
+
+      allow create: if isVerified()
+        && isValidId(threadId)
+        && threadId == request.auth.uid
+        && isValidChatThread(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().status == 'open'
+        && incoming().messageCount == 0
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerified()
+        && isValidId(threadId)
+        && isValidChatThread(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().ownerName == existing().ownerName
+        && incoming().ownerEmail == existing().ownerEmail
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'status',
+            'lastMessagePreview',
+            'messageCount',
+            'updatedAt'
+          ]))
+          || (
+            existing().ownerId == request.auth.uid
+            && existing().status != 'resolved'
+            && incoming().status in ['open', 'whatsapp_handoff']
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'storeUrl',
+              'topic',
+              'status',
+              'lastMessagePreview',
+              'messageCount',
+              'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if false;
+
+      match /messages/{messageId} {
+        allow get: if isVerified()
+          && isValidId(threadId)
+          && isValidId(messageId)
+          && (existing().threadOwnerId == request.auth.uid || isAdmin());
+
+        allow list: if isVerified()
+          && (existing().threadOwnerId == request.auth.uid || isAdmin());
+
+        allow create: if isVerified()
+          && isValidId(threadId)
+          && isValidId(messageId)
+          && isValidChatMessage(incoming(), threadId)
+          && exists(/databases/$(database)/documents/chatThreads/$(threadId))
+          && get(/databases/$(database)/documents/chatThreads/$(threadId)).data.ownerId == incoming().threadOwnerId
+          && (
+            (isAdmin() && incoming().senderRole == 'specialist')
+            || (
+              incoming().threadOwnerId == request.auth.uid
+              && incoming().senderRole == 'visitor'
+              && get(/databases/$(database)/documents/chatThreads/$(threadId)).data.status != 'resolved'
+            )
+          );
+
+        allow update, delete: if false;
+      }
+    }
+  }
+}

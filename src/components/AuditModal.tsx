@@ -1,5 +1,5 @@
 import { type FormEvent, useEffect, useState } from 'react';
-import { CheckCircle2, MessageCircle, X } from 'lucide-react';
+import { CheckCircle2, Mail, MessageCircle, MessageSquare, X } from 'lucide-react';
 import { CONTACT_LINKS, PACKAGES } from '../data/portfolioData';
 
 interface AuditModalProps {
@@ -7,6 +7,8 @@ interface AuditModalProps {
   onClose: () => void;
   initialPackage: string;
   initialIsFreeAudit: boolean;
+  onSendViaGmail?: (prefill: { to: string; subject: string; body: string }) => void;
+  onOpenLiveChat?: () => void;
 }
 
 export function AuditModal({
@@ -14,6 +16,8 @@ export function AuditModal({
   onClose,
   initialPackage,
   initialIsFreeAudit,
+  onSendViaGmail,
+  onOpenLiveChat,
 }: AuditModalProps) {
   const [mode, setMode] = useState<'audit' | 'project'>(initialIsFreeAudit ? 'audit' : 'project');
   const [fullName, setFullName] = useState('');
@@ -291,13 +295,48 @@ export function AuditModal({
                 <MessageCircle className="size-4" aria-hidden="true" />
                 <span>Send via WhatsApp Now</span>
               </a>
+              {onSendViaGmail && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    onSendViaGmail({
+                      to: CONTACT_LINKS.email,
+                      subject:
+                        mode === 'audit'
+                          ? `Free Store Audit Request: ${storeUrl}`
+                          : `Project Inquiry: ${selectedPackage}`,
+                      body: `Hi Rabiu,\n\nName: ${fullName}\nReply Email: ${email}\nStore URL: ${storeUrl}\nPlatform: ${platform}\n${
+                        mode === 'project' ? `Package: ${selectedPackage}\n` : ''
+                      }Primary Bottleneck: ${bottleneck}\n\nNotes:\n${notes || 'None provided'}`,
+                    });
+                  }}
+                  className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg bg-[#9b6bff] px-5 py-3 text-xs font-semibold text-[#120d1a] transition-colors hover:bg-[#ae87ff]"
+                >
+                  <Mail className="size-4" aria-hidden="true" />
+                  <span>Send via Gmail</span>
+                </button>
+              )}
+              {onOpenLiveChat && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    onOpenLiveChat();
+                  }}
+                  className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg border border-[#b9f34c]/40 px-4 py-3 text-xs font-medium text-[#b9f34c] transition-colors hover:bg-[#b9f34c]/10"
+                >
+                  <MessageSquare className="size-4" aria-hidden="true" />
+                  <span>Live Chat</span>
+                </button>
+              )}
               <a
                 href={`mailto:${CONTACT_LINKS.email}?subject=${encodeURIComponent(
                   mode === 'audit' ? `Free Store Audit Request: ${storeUrl}` : `Project Inquiry: ${selectedPackage}`
                 )}&body=${whatsappSummary}`}
                 className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg border border-[#d6c6f0]/20 px-5 py-3 text-xs font-medium text-[#f3eff9] transition-colors hover:border-[#9b6bff] hover:text-[#b9f34c]"
               >
-                <span>Open in Email Client</span>
+                <span>Email App</span>
               </a>
             </div>
           </div>
