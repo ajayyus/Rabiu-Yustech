@@ -53,7 +53,7 @@ export function PackageFinder({ onSelectPackage }: PackageFinderProps) {
   const recommended = getRecommendation(stage, goal);
 
   return (
-    <section id="packages" className="relative py-24 sm:py-32">
+    <section id="packages" className="relative py-14 sm:py-20">
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <SectionMarker
           number="04"
@@ -64,7 +64,7 @@ export function PackageFinder({ onSelectPackage }: PackageFinderProps) {
           intro="Clear scope. Clear starting price. Start with a completely Free Store & SEO Audit ($0) or pick an implementation package—your final quote is always confirmed in writing before work begins."
         />
 
-        <div className="mt-12 rounded-2xl border border-[#d6c6f0]/14 bg-[#1a1325]/90 p-6 sm:p-8">
+        <div className="mt-8 rounded-2xl border border-[#d6c6f0]/14 bg-[#1a1325]/90 p-6 sm:p-8">
           <div className="grid gap-8 lg:grid-cols-12 lg:items-center">
             <div className="space-y-6 lg:col-span-7">
               <div>

@@ -84,11 +84,11 @@ export function ProjectDetailModal({ project, onClose, onRequestAudit }: Project
             type="button"
             onClick={() => {
               onClose();
-              onRequestAudit(`Free Audit — Similar to ${project.name}`);
+              onRequestAudit(`Discuss Store — Similar to ${project.name}`);
             }}
             className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg bg-[#b9f34c] px-4 py-2.5 text-xs font-semibold text-[#120d1a] transition-colors hover:bg-[#caef75]"
           >
-            <span>Request Free Store Audit</span>
+            <span>Discuss Your Store</span>
             <ArrowUpRight className="size-3.5" aria-hidden="true" />
           </button>
 

@@ -6,6 +6,7 @@ import {
   Check,
   CheckCircle2,
   ChevronDown,
+  Mail,
   MessageCircle,
   Search,
   Star,
@@ -28,6 +29,14 @@ import {
 import { HeadingWithAccent } from './HeadingWithAccent';
 import { PackageFinder } from './PackageFinder';
 import { SectionMarker } from './SectionMarker';
+import {
+  FiverrIcon,
+  InstagramIcon,
+  LinkedInIcon,
+  SocialIconRow,
+  TikTokIcon,
+  WhatsAppIcon,
+} from './SocialIcons';
 import { TiltCard } from './TiltCard';
 import { TransformationSection } from './TransformationSection';
 
@@ -56,16 +65,15 @@ export function WorkPage({ onOpenAudit, onSelectProject }: SharedPageProps) {
       <TransformationSection onRequestAudit={(prefill) => onOpenAudit(prefill, true)} />
 
       {/* 6 Industry Storefronts */}
-      <section className="bg-[#faf9fc] py-20 text-[#191422] sm:py-24">
+      <section className="bg-[#faf9fc] py-14 text-[#191422] sm:py-16">
         <div className="mx-auto max-w-6xl px-5 sm:px-8">
           <SectionMarker
-            number="02"
             eyebrowLabel="Industry Storefronts"
             titlePrefix="Six Stores. Six Industries. "
             titleAccent="One Growth Lens."
             lightMode
           />
-          <div className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {INDUSTRY_PROJECTS.map((project) => (
               <TiltCard
                 key={project.id}
@@ -145,7 +153,7 @@ export function ServicesPage({ onOpenAudit }: { onOpenAudit: (pkg?: string, free
           experience, connected marketing channels, and customer retention.
         </p>
 
-        <div className="mt-12 grid gap-6 md:grid-cols-2">
+        <div className="mt-8 grid gap-6 md:grid-cols-2">
           {SERVICES.map((svc) => (
             <TiltCard key={svc.id} maxTilt={3} className="p-7">
               <div className="flex h-full flex-col justify-between">
@@ -282,10 +290,10 @@ export function AboutPage({ onOpenAudit }: { onOpenAudit: (pkg?: string, free?: 
             <div className="mt-8 flex flex-wrap gap-4">
               <button
                 type="button"
-                onClick={() => onOpenAudit('Free Store & SEO Audit', true)}
+                onClick={() => onOpenAudit('Store Growth Discussion', false)}
                 className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg bg-[#b9f34c] px-5 py-3 text-xs font-semibold text-[#120d1a] transition-colors hover:bg-[#caef75]"
               >
-                <span>Claim Your Free Store Audit</span>
+                <span>Discuss Your Store</span>
                 <ArrowRight className="size-3.5" aria-hidden="true" />
               </button>
               <a
@@ -297,6 +305,10 @@ export function AboutPage({ onOpenAudit }: { onOpenAudit: (pkg?: string, free?: 
                 <MessageCircle className="size-3.5" aria-hidden="true" />
                 <span>WhatsApp Direct</span>
               </a>
+            </div>
+
+            <div className="mt-6">
+              <SocialIconRow />
             </div>
           </div>
 
@@ -341,10 +353,9 @@ export function AboutPage({ onOpenAudit }: { onOpenAudit: (pkg?: string, free?: 
       </section>
 
       {/* Five Principles — Lavender Paper Contrast Section */}
-      <section className="bg-[#faf9fc] py-20 text-[#191422] sm:py-24">
+      <section className="bg-[#faf9fc] py-14 text-[#191422] sm:py-16">
         <div className="mx-auto max-w-6xl px-5 sm:px-8">
           <SectionMarker
-            number="01"
             eyebrowLabel="My Approach"
             titlePrefix="Five Principles Behind "
             titleAccent="Every Project"
@@ -352,7 +363,7 @@ export function AboutPage({ onOpenAudit }: { onOpenAudit: (pkg?: string, free?: 
             lightMode
           />
 
-          <div className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {ABOUT_PRINCIPLES.map((p) => (
               <div
                 key={p.number}
@@ -454,8 +465,11 @@ export function ReviewsPage() {
           Every Fiverr review below comes from a completed paid order across the United States,
           Germany, the United Kingdom, and Jordan. Zero fabricated scores or placeholder logos.
         </p>
+        <div className="mt-5">
+          <SocialIconRow compact />
+        </div>
 
-        <div className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {reviews.map((review) => (
             <TiltCard key={review.id} maxTilt={3} className="p-6">
               <div className="flex h-full flex-col justify-between">
@@ -643,15 +657,15 @@ export function FaqPage({ onOpenAudit }: { onOpenAudit: (pkg?: string, free?: bo
           <div>
             <h2 className="display-h3 text-[#f3eff9]">Have another question about your store?</h2>
             <p className="mt-1 text-sm text-[#b5abc7]">
-              Claim a free audit or ask directly on WhatsApp.
+              Discuss your store goals or message directly on WhatsApp.
             </p>
           </div>
           <button
             type="button"
-            onClick={() => onOpenAudit('Free Store & SEO Audit', true)}
+            onClick={() => onOpenAudit('Store Growth Discussion', false)}
             className="whitespace-nowrap rounded-lg bg-[#b9f34c] px-5 py-2.5 text-xs font-semibold text-[#120d1a] hover:bg-[#caef75]"
           >
-            Claim Free Audit
+            Discuss Your Store
           </button>
         </div>
       </section>
@@ -699,7 +713,7 @@ export function ContactPage() {
           Free Store &amp; SEO Audit ($0) or request a fixed scope for any package.
         </p>
 
-        <div className="mt-12 grid gap-8 lg:grid-cols-12">
+        <div className="mt-8 grid gap-8 lg:grid-cols-12">
           <div className="lg:col-span-7">
             <div className="glass-card rounded-2xl p-6 sm:p-8">
               {!submitted ? (
@@ -861,32 +875,85 @@ export function ContactPage() {
 
           <div className="space-y-5 lg:col-span-5">
             <div className="glass-card rounded-2xl p-6">
-              <p className="eyebrow text-[#9b6bff]">Direct Contact</p>
-              <div className="mt-4 space-y-3 text-sm">
+              <p className="eyebrow text-[#9b6bff]">Direct Profiles &amp; Contact</p>
+              <div className="mt-4">
+                <SocialIconRow />
+              </div>
+              <div className="mt-5 space-y-2.5 border-t border-[#d6c6f0]/10 pt-5 text-sm">
                 <a
                   href={`mailto:${CONTACT_LINKS.email}`}
                   className="flex items-center justify-between rounded-xl border border-[#d6c6f0]/12 bg-[#120d1a] px-4 py-3 text-[#f3eff9] hover:border-[#9b6bff]"
                 >
-                  <span>Email</span>
-                  <span className="font-mono text-xs text-[#b9f34c]">{CONTACT_LINKS.email}</span>
+                  <span className="inline-flex items-center gap-2.5">
+                    <Mail className="size-4 text-[#b9f34c]" aria-hidden="true" />
+                    <span className="font-mono text-xs text-[#b9f34c]">{CONTACT_LINKS.email}</span>
+                  </span>
+                  <ArrowUpRight className="size-4 text-[#b5abc7]" aria-hidden="true" />
                 </a>
                 <a
                   href={CONTACT_LINKS.whatsapp}
                   target="_blank"
                   rel="noopener noreferrer"
+                  aria-label="WhatsApp"
+                  className="flex items-center justify-between rounded-xl border border-[#d6c6f0]/12 bg-[#120d1a] px-4 py-3 text-[#f3eff9] hover:border-[#b9f34c]"
+                >
+                  <span className="inline-flex items-center gap-2.5">
+                    <WhatsAppIcon className="size-4 text-[#b9f34c]" />
+                    <span>WhatsApp</span>
+                  </span>
+                  <ArrowUpRight className="size-4 text-[#b5abc7]" aria-hidden="true" />
+                </a>
+                <a
+                  href={CONTACT_LINKS.fiverr}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Fiverr"
+                  className="flex items-center justify-between rounded-xl border border-[#d6c6f0]/12 bg-[#120d1a] px-4 py-3 text-[#f3eff9] hover:border-[#b9f34c]"
+                >
+                  <span className="inline-flex items-center gap-2.5">
+                    <FiverrIcon className="size-4 text-[#b9f34c]" />
+                    <span>Fiverr</span>
+                  </span>
+                  <ArrowUpRight className="size-4 text-[#b5abc7]" aria-hidden="true" />
+                </a>
+                <a
+                  href={CONTACT_LINKS.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="LinkedIn"
                   className="flex items-center justify-between rounded-xl border border-[#d6c6f0]/12 bg-[#120d1a] px-4 py-3 text-[#f3eff9] hover:border-[#9b6bff]"
                 >
-                  <span>WhatsApp</span>
-                  <span className="text-xs text-[#b9f34c]">Start a conversation →</span>
+                  <span className="inline-flex items-center gap-2.5">
+                    <LinkedInIcon className="size-4 text-[#9b6bff]" />
+                    <span>LinkedIn</span>
+                  </span>
+                  <ArrowUpRight className="size-4 text-[#b5abc7]" aria-hidden="true" />
+                </a>
+                <a
+                  href={CONTACT_LINKS.tiktok}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="TikTok"
+                  className="flex items-center justify-between rounded-xl border border-[#d6c6f0]/12 bg-[#120d1a] px-4 py-3 text-[#f3eff9] hover:border-[#9b6bff]"
+                >
+                  <span className="inline-flex items-center gap-2.5">
+                    <TikTokIcon className="size-4 text-[#f3eff9]" />
+                    <span>TikTok</span>
+                  </span>
+                  <ArrowUpRight className="size-4 text-[#b5abc7]" aria-hidden="true" />
                 </a>
                 <a
                   href={CONTACT_LINKS.instagram}
                   target="_blank"
                   rel="noopener noreferrer"
+                  aria-label="Instagram"
                   className="flex items-center justify-between rounded-xl border border-[#d6c6f0]/12 bg-[#120d1a] px-4 py-3 text-[#f3eff9] hover:border-[#9b6bff]"
                 >
-                  <span>Instagram</span>
-                  <span className="text-xs text-[#b5abc7]">@rabi_uyustech →</span>
+                  <span className="inline-flex items-center gap-2.5">
+                    <InstagramIcon className="size-4 text-[#9b6bff]" />
+                    <span>Instagram</span>
+                  </span>
+                  <ArrowUpRight className="size-4 text-[#b5abc7]" aria-hidden="true" />
                 </a>
               </div>
             </div>

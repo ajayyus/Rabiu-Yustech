@@ -1,7 +1,7 @@
 import { HeadingWithAccent } from './HeadingWithAccent';
 
 interface SectionMarkerProps {
-  number: string;
+  number?: string;
   eyebrowLabel: string;
   titlePrefix: string;
   titleAccent: string;
@@ -13,7 +13,6 @@ interface SectionMarkerProps {
 }
 
 export function SectionMarker({
-  number,
   eyebrowLabel,
   titlePrefix,
   titleAccent,
@@ -31,9 +30,7 @@ export function SectionMarker({
 
   return (
     <div className={`flex flex-col ${alignClass} max-w-[66ch] ${className}`}>
-      <p className={`eyebrow ${eyebrowColor} mb-4`}>
-        {number} — {eyebrowLabel}
-      </p>
+      <p className={`eyebrow ${eyebrowColor} mb-2.5`}>{eyebrowLabel}</p>
       <HeadingWithAccent
         as="h2"
         prefix={titlePrefix}
@@ -42,7 +39,7 @@ export function SectionMarker({
         className={titleColor}
         accentClassName={accentColor}
       />
-      {intro && <p className={`mt-5 text-[16px] sm:text-[17px] leading-[1.7] ${introColor}`}>{intro}</p>}
+      {intro && <p className={`mt-3 text-[15px] sm:text-[16px] leading-[1.65] ${introColor}`}>{intro}</p>}
     </div>
   );
 }

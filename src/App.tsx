@@ -30,6 +30,7 @@ import {
 import { ProjectDetailModal } from './components/ProjectDetailModal';
 import { ScrollExperience } from './components/ScrollExperience';
 import { SectionMarker } from './components/SectionMarker';
+import { SocialIconRow } from './components/SocialIcons';
 import { TiltCard } from './components/TiltCard';
 import { TransformationSection } from './components/TransformationSection';
 import {
@@ -229,21 +230,29 @@ export default function App() {
             {page === 'home' && (
               <>
                 {/* Hero Section */}
-                <section id="top" className="relative overflow-hidden pb-20 pt-14 sm:pb-28 sm:pt-20">
+                <section id="top" className="relative overflow-hidden pb-14 pt-8 sm:pb-20 sm:pt-12">
                   <HeroNetwork3D />
 
                   <div className="relative z-10 mx-auto max-w-6xl px-5 sm:px-8">
                     <div className="grid gap-10 lg:grid-cols-12 lg:items-stretch">
                       <div className="flex flex-col justify-center lg:col-span-7">
-                        <p className="eyebrow text-[#9b6bff]">
-                          Rabiu Yusuf · Independent eCommerce Growth Specialist
-                        </p>
+                        <div className="mb-4 inline-block border-b border-[#d6c6f0]/20 pb-3">
+                          <h2 className="font-serif text-lg sm:text-2xl font-semibold tracking-tight text-[#f3eff9]">
+                            Rabiu Yusuf{' '}
+                            <span className="text-[#9b6bff]" aria-hidden="true">
+                              ·
+                            </span>{' '}
+                            <span className="italic font-medium text-[#b9f34c]">
+                              Independent eCommerce Growth Specialist
+                            </span>
+                          </h2>
+                        </div>
 
                         <HeadingWithAccent
                           as="h1"
                           prefix="Turning Quiet Stores Into "
                           accent="Category Leaders."
-                          className="mt-5 text-[#f3eff9]"
+                          className="text-[#f3eff9]"
                         />
 
                         <p className="mt-6 max-w-xl text-[16px] sm:text-[17px] leading-[1.7] text-[#b5abc7]">
@@ -395,12 +404,11 @@ export default function App() {
                   onRequestAudit={(prefill) => openAuditModal(prefill || 'Free Store & SEO Audit', true)}
                 />
 
-                {/* Section 02: Selected Store Work — Lavender Paper Contrast Band */}
-                <section id="work" className="bg-[#faf9fc] py-24 text-[#191422] sm:py-32">
+                {/* Selected Store Work — Lavender Paper Contrast Band */}
+                <section id="work" className="bg-[#faf9fc] py-14 text-[#191422] sm:py-20">
                   <div className="mx-auto max-w-6xl px-5 sm:px-8">
-                    <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+                    <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
                       <SectionMarker
-                        number="02"
                         eyebrowLabel="Selected Storefronts"
                         titlePrefix="Six Stores. Six Industries. "
                         titleAccent="One Growth Lens."
@@ -417,7 +425,7 @@ export default function App() {
                       </button>
                     </div>
 
-                    <div className="mt-14 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+                    <div className="mt-8 sm:mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
                       {INDUSTRY_PROJECTS.map((project, idx) => (
                         <motion.div
                           key={project.id}
@@ -469,12 +477,11 @@ export default function App() {
                   </div>
                 </section>
 
-                {/* Section 03: Interactive Capabilities & 7 Growth Disciplines */}
-                <section id="services" className="relative py-24 sm:py-32">
+                {/* Interactive Capabilities & 7 Growth Disciplines */}
+                <section id="services" className="relative py-14 sm:py-20">
                   <div className="mx-auto max-w-6xl px-5 sm:px-8">
-                    <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+                    <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
                       <SectionMarker
-                        number="03"
                         eyebrowLabel="Core Capabilities"
                         titlePrefix="Seven Connected Levers for "
                         titleAccent="Store Revenue"
@@ -491,7 +498,7 @@ export default function App() {
                       </button>
                     </div>
 
-                    <div className="mt-14 grid gap-8 lg:grid-cols-12">
+                    <div className="mt-8 sm:mt-10 grid gap-8 lg:grid-cols-12">
                       <div className="space-y-2 lg:col-span-5" role="tablist" aria-label="Growth disciplines">
                         {SERVICES.map((svc) => {
                           const isActive = svc.id === activeService.id;
@@ -587,24 +594,24 @@ export default function App() {
                             <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-[#d6c6f0]/10 pt-6">
                               <button
                                 type="button"
-                                onClick={() => openAuditModal('Free Store & SEO Audit', true)}
-                                className="inline-flex items-center gap-2 whitespace-nowrap shrink-0 rounded-lg bg-[#b9f34c] px-5 py-2.5 text-xs font-semibold text-[#120d1a] transition-colors hover:bg-[#caef75]"
-                              >
-                                <span>Audit This Area Free</span>
-                                <ArrowRight className="size-3.5" aria-hidden="true" />
-                              </button>
-
-                              <button
-                                type="button"
                                 onClick={() =>
                                   openAuditModal(
                                     `${activeService.titlePrefix}${activeService.titleAccent}`,
                                     false
                                   )
                                 }
+                                className="inline-flex items-center gap-2 whitespace-nowrap shrink-0 rounded-lg bg-[#b9f34c] px-5 py-2.5 text-xs font-semibold text-[#120d1a] transition-colors hover:bg-[#caef75]"
+                              >
+                                <span>Discuss Your Store</span>
+                                <ArrowRight className="size-3.5" aria-hidden="true" />
+                              </button>
+
+                              <button
+                                type="button"
+                                onClick={() => openAuditModal('Free Store & SEO Audit', true)}
                                 className="whitespace-nowrap shrink-0 text-xs font-medium text-[#b5abc7] underline decoration-[#d6c6f0]/25 underline-offset-4 hover:text-[#b9f34c] hover:decoration-[#b9f34c]"
                               >
-                                Request scope for this discipline
+                                Request free audit for this area
                               </button>
                             </div>
                           </div>
@@ -617,12 +624,11 @@ export default function App() {
                 {/* Section 04: Interactive 2-Tap Package Finder & Free Audit Pricing */}
                 <PackageFinder onSelectPackage={(pkgName, isFree) => openAuditModal(pkgName, isFree)} />
 
-                {/* Section 05: Verified Client Reviews & 6-Step Growth Process */}
-                <section id="reviews" className="bg-[#faf9fc] py-24 text-[#191422] sm:py-32">
+                {/* Verified Client Reviews & 6-Step Growth Process */}
+                <section id="reviews" className="bg-[#faf9fc] py-14 text-[#191422] sm:py-20">
                   <div className="mx-auto max-w-6xl px-5 sm:px-8">
-                    <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+                    <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
                       <SectionMarker
-                        number="05"
                         eyebrowLabel="Verified Client Proof"
                         titlePrefix="5.0 Stars From Real Paid Orders Across "
                         titleAccent="Four Countries"
@@ -640,7 +646,7 @@ export default function App() {
                       </button>
                     </div>
 
-                    <div className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+                    <div className="mt-8 sm:mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
                       {CLIENT_REVIEWS.slice(0, 6).map((review) => (
                         <TiltCard
                           key={review.id}
@@ -681,9 +687,9 @@ export default function App() {
                     </div>
 
                     {/* Sticky Process Split */}
-                    <div className="mt-24 grid gap-12 border-t border-[#191422]/12 pt-20 lg:grid-cols-12">
+                    <div className="mt-14 grid gap-10 border-t border-[#191422]/12 pt-14 lg:grid-cols-12">
                       <div className="lg:col-span-5 lg:sticky lg:top-28 lg:self-start">
-                        <p className="eyebrow text-[#6d28d9]">06 — How We Work</p>
+                        <p className="eyebrow text-[#6d28d9]">How We Work</p>
                         <h2 className="display-h2 mt-4 text-[#191422]">
                           From Free Diagnostic to{' '}
                           <em className="italic font-normal text-[#6d28d9]">Compounding Scale.</em>
@@ -695,10 +701,10 @@ export default function App() {
 
                         <button
                           type="button"
-                          onClick={() => openAuditModal('Free Store & SEO Audit', true)}
+                          onClick={() => openAuditModal('Store Growth Discussion', false)}
                           className="mt-7 inline-flex items-center gap-2 whitespace-nowrap shrink-0 rounded-lg bg-[#6d28d9] px-5 py-3 text-xs font-semibold text-white transition-colors hover:bg-[#5b21b6]"
                         >
-                          <span>Start Step 01 Free ($0)</span>
+                          <span>Discuss Your Store</span>
                           <ArrowRight className="size-3.5" aria-hidden="true" />
                         </button>
                       </div>
@@ -728,7 +734,7 @@ export default function App() {
                 </section>
 
                 {/* Final Conversion CTA Band */}
-                <section className="relative overflow-hidden py-24 sm:py-28">
+                <section className="relative overflow-hidden py-16 sm:py-20">
                   <ClosingNetwork3D />
                   <div
                     aria-hidden="true"
@@ -738,24 +744,24 @@ export default function App() {
                     <p className="eyebrow text-[#9b6bff]">Ready for Clearer Rankings &amp; Higher Sales?</p>
                     <HeadingWithAccent
                       as="h2"
-                      prefix="Claim Your "
-                      accent="Free Store Audit"
-                      suffix=" Today."
+                      prefix="Ready to "
+                      accent="Discuss Your Store"
+                      suffix=" Today?"
                       className="mt-4 text-[#f3eff9]"
                     />
                     <p className="mx-auto mt-5 max-w-2xl text-[16px] leading-[1.7] text-[#b5abc7]">
                       Send your store URL and biggest growth challenge. Within 48–72 hours you will
-                      receive a clear, prioritized SEO, social tracking, and conversion roadmap—at
-                      zero cost.
+                      receive a clear, prioritized SEO, social tracking, and conversion roadmap—with
+                      an optional free diagnostic.
                     </p>
 
                     <div className="mt-9 flex flex-wrap items-center justify-center gap-4">
                       <button
                         type="button"
-                        onClick={() => openAuditModal('Free Store & SEO Audit', true)}
+                        onClick={() => openAuditModal('Store Growth Discussion', false)}
                         className="inline-flex items-center gap-2 whitespace-nowrap shrink-0 rounded-lg bg-[#b9f34c] px-6 py-3.5 text-sm font-semibold text-[#120d1a] transition-colors hover:bg-[#caef75]"
                       >
-                        <span>Get My Free Store Audit</span>
+                        <span>Discuss Your Store</span>
                         <ArrowRight className="size-4" aria-hidden="true" />
                       </button>
 
@@ -827,37 +833,30 @@ export default function App() {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-[#b5abc7]">
-            {[
-              { id: 'home' as PageRoute, label: 'Home' },
-              { id: 'work' as PageRoute, label: 'Work' },
-              { id: 'services' as PageRoute, label: 'Services' },
-              { id: 'packages' as PageRoute, label: 'Packages' },
-              { id: 'about' as PageRoute, label: 'About' },
-              { id: 'reviews' as PageRoute, label: 'Reviews' },
-              { id: 'faq' as PageRoute, label: 'FAQ' },
-              { id: 'contact' as PageRoute, label: 'Contact' },
-            ].map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => navigateTo(item.id)}
-                className={`hover:text-[#b9f34c] ${page === item.id ? 'text-[#b9f34c]' : ''}`}
-              >
-                {item.label}
-              </button>
-            ))}
-            <a
-              href={CONTACT_LINKS.instagram}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-[#b9f34c]"
-            >
-              Instagram
-            </a>
-            <a href={`mailto:${CONTACT_LINKS.email}`} className="hover:text-[#b9f34c]">
-              {CONTACT_LINKS.email}
-            </a>
+          <div className="flex flex-col items-start gap-4 md:items-end">
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-[#b5abc7]">
+              {[
+                { id: 'home' as PageRoute, label: 'Home' },
+                { id: 'work' as PageRoute, label: 'Work' },
+                { id: 'services' as PageRoute, label: 'Services' },
+                { id: 'packages' as PageRoute, label: 'Packages' },
+                { id: 'about' as PageRoute, label: 'About' },
+                { id: 'reviews' as PageRoute, label: 'Reviews' },
+                { id: 'faq' as PageRoute, label: 'FAQ' },
+                { id: 'contact' as PageRoute, label: 'Contact' },
+              ].map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => navigateTo(item.id)}
+                  className={`hover:text-[#b9f34c] ${page === item.id ? 'text-[#b9f34c]' : ''}`}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+
+            <SocialIconRow compact />
           </div>
         </div>
 

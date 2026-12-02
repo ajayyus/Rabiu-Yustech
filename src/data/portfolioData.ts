@@ -801,6 +801,9 @@ export const FAQ_ITEMS: FaqItem[] = [
 export const CONTACT_LINKS = {
   whatsapp: 'https://wa.me/message/MLJZCZ3E7WQJL1',
   instagram: 'https://instagram.com/rabi_uyustech',
+  fiverr: 'https://www.fiverr.com/rabiuusuf5',
+  tiktok: 'https://vm.tiktok.com/ZS9UNLNrSfpdq-0pKYT/',
+  linkedin: 'https://www.linkedin.com/in/rabiu-yusuf-45b459408/',
   email: 'rabiuyustech3@gmail.com',
   website: 'https://rabiuyustech.site',
 };
