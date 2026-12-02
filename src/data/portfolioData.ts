@@ -1,3 +1,10 @@
+import logoMarkUrl from '../assets/brand/logo-mark.webp';
+import caseSeoUrl from '../assets/images/case_seo_ranking.webp';
+import caseSocialUrl from '../assets/images/case_social_sales.webp';
+import creativeLookbookUrl from '../assets/images/creative_campaign_lookbook.webp';
+import heroAtelierUrl from '../assets/images/hero_growth_atelier.webp';
+import rabiuHeadshotUrl from '../assets/images/rabiu_headshot.webp';
+
 export interface TransformationMetric {
   label: string;
   before: string;
@@ -91,10 +98,10 @@ export interface PrincipleItem {
   description: string;
 }
 
-export const HERO_IMAGE = '/src/assets/images/hero_growth_atelier_1796130199224.jpg';
-export const PORTRAIT_IMAGE = '/assets/aistudio/Professional_Black_Man_Studio_Headshot_1549d1a0.png';
-export const ABOUT_PORTRAIT_IMAGE = '/assets/aistudio/Professional_Black_Man_Studio_Headshot_1549d1a0.png';
-export const LOGO_MARK_IMAGE = '/src/assets/brand/logo-mark.webp';
+export const HERO_IMAGE = heroAtelierUrl;
+export const PORTRAIT_IMAGE = rabiuHeadshotUrl;
+export const ABOUT_PORTRAIT_IMAGE = rabiuHeadshotUrl;
+export const LOGO_MARK_IMAGE = logoMarkUrl;
 
 export const TRUST_STATS = [
   { id: 'audit', value: 0, prefix: '$', suffix: '', label: 'Free Store & SEO Audit', sub: 'Previously $49 · 48h Actionable Roadmap' },
@@ -113,7 +120,7 @@ export const TRANSFORMATION_CASES: TransformationCase[] = [
     clientContext: 'Specialty Skincare & Botanical Retail Store (Shopify)',
     summary:
       'A catalog of 140+ products sat invisible past Google page four with unindexed variants, duplicate meta tags, and thin collection copy. Restructured technical architecture, search intent clusters, and JSON-LD schema to capture page-one commercial traffic.',
-    image: '/src/assets/images/case_seo_ranking_1796130199688.jpg',
+    image: caseSeoUrl,
     imageAlt: 'Stepped obsidian architectural blocks illuminated by a light beam symbolizing organic ranking ascent',
     headlineMetric: '#48 → #2.4 Avg Position · +740% Organic Revenue',
     beforeSummary:
@@ -149,7 +156,7 @@ export const TRANSFORMATION_CASES: TransformationCase[] = [
     clientContext: 'Direct-to-Consumer Lifestyle & Beauty Brand (Meta + TikTok)',
     summary:
       'Posting consistently yielded likes and profile views but zero attributed checkouts due to broken Meta Pixel events, unlinked catalogs, and generic traffic links. Rebuilt the full social-to-checkout pipeline into a repeatable sales engine.',
-    image: '/src/assets/images/case_social_sales_1796130200360.jpg',
+    image: caseSocialUrl,
     imageAlt: 'Studio campaign photograph of botanical glass skincare bottles on dark slate',
     headlineMetric: '0.1% → 3.6% Social Conversion · $68.4k/mo Attributed Sales',
     beforeSummary:
@@ -185,7 +192,7 @@ export const TRANSFORMATION_CASES: TransformationCase[] = [
     clientContext: 'Apparel & Lifestyle Shopify Storefront',
     summary:
       'Shoppers arrived on mobile and bounced before seeing collection benefits or shipping clarity. Streamlined Shopify theme sections, product page persuasion hierarchy, and automated post-purchase retention.',
-    image: '/src/assets/images/creative_campaign_lookbook_1796130201173.jpg',
+    image: creativeLookbookUrl,
     imageAlt: 'Editorial eCommerce lookbook flatlay featuring swimwear packaging and botanical oils',
     headlineMetric: '2.8x Mobile Discovery Speed · +31% Repeat Customer Rate',
     beforeSummary:

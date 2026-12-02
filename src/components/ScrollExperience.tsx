@@ -8,24 +8,51 @@ export function ScrollExperience() {
   const [showBackTop, setShowBackTop] = useState(false);
 
   useEffect(() => {
-    const updateScroll = () => {
+    let maxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 0);
+    let ticking = false;
+    let lastShown = false;
+
+    const measure = () => {
+      maxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 0);
+    };
+
+    const applyUpdate = () => {
+      ticking = false;
       const scrollTop = window.scrollY;
-      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      const ratio = docHeight > 0 ? Math.min(Math.max(scrollTop / docHeight, 0), 1) : 0;
+      const ratio = maxScroll > 0 ? Math.min(Math.max(scrollTop / maxScroll, 0), 1) : 0;
 
       if (progressRef.current) {
         progressRef.current.style.transform = `scaleX(${ratio})`;
       }
-      setShowBackTop(scrollTop > 420);
+      const nextShow = scrollTop > 420;
+      if (nextShow !== lastShown) {
+        lastShown = nextShow;
+        setShowBackTop(nextShow);
+      }
     };
 
-    updateScroll();
-    window.addEventListener('scroll', updateScroll, { passive: true });
-    window.addEventListener('resize', updateScroll, { passive: true });
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(applyUpdate);
+      }
+    };
+
+    const ro = new ResizeObserver(() => {
+      measure();
+      onScroll();
+    });
+    ro.observe(document.documentElement);
+
+    measure();
+    applyUpdate();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', measure, { passive: true });
 
     return () => {
-      window.removeEventListener('scroll', updateScroll);
-      window.removeEventListener('resize', updateScroll);
+      ro.disconnect();
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', measure);
     };
   }, []);
 

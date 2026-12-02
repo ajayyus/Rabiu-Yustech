@@ -80,16 +80,12 @@ export function WorkPage({ onOpenAudit, onSelectProject }: SharedPageProps) {
                 lightMode
                 maxTilt={4}
                 glowColor="rgba(109, 40, 217, 0.1)"
-                className="cursor-pointer p-6"
-                onClick={() => onSelectProject(project)}
+                className="p-6"
               >
                 <button
                   type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onSelectProject(project);
-                  }}
-                  className="flex h-full w-full flex-col justify-between text-left"
+                  onClick={() => onSelectProject(project)}
+                  className="flex h-full w-full cursor-pointer flex-col justify-between text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6d28d9]"
                 >
                   <div>
                     <div className="flex items-center justify-between text-xs text-[#5d536b]">
@@ -314,14 +310,12 @@ export function AboutPage({ onOpenAudit }: { onOpenAudit: (pkg?: string, free?: 
 
           <div className="flex flex-col items-center justify-center lg:col-span-5">
             <div className="relative aspect-square w-64 sm:w-76 lg:w-[340px]">
-              <div
-                aria-label="Verified Pro Specialist"
-                className="absolute right-[4%] top-[8%] z-20 inline-flex items-center gap-1.5 rounded-md border border-[#b9f34c]/80 bg-[#120d1a] px-2.5 py-1 shadow-[0_6px_18px_rgba(0,0,0,0.78)]"
-              >
+              <div className="absolute right-[4%] top-[8%] z-20 inline-flex items-center gap-1.5 rounded-md border border-[#b9f34c]/80 bg-[#120d1a] px-2.5 py-1 shadow-[0_6px_18px_rgba(0,0,0,0.78)]">
                 <BadgeCheck className="size-3.5 text-[#b9f34c]" aria-hidden="true" />
                 <span className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[#b9f34c]">
                   PRO
                 </span>
+                <span className="sr-only">Verified Specialist</span>
               </div>
 
               <div className="h-full w-full rounded-full border-2 border-[#9b6bff]/55 bg-[#1a1325] p-2 shadow-[0_18px_45px_rgba(0,0,0,0.65)]">
@@ -330,6 +324,10 @@ export function AboutPage({ onOpenAudit }: { onOpenAudit: (pkg?: string, free?: 
                     <img
                       src={ABOUT_PORTRAIT_IMAGE}
                       alt="Rabiu Yusuf — Pro eCommerce Growth Specialist"
+                      width={680}
+                      height={744}
+                      loading="lazy"
+                      decoding="async"
                       onError={() => setPortraitBroken(true)}
                       className="h-full w-full object-cover object-top"
                     />
@@ -475,7 +473,11 @@ export function ReviewsPage() {
               <div className="flex h-full flex-col justify-between">
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-1 text-[#b9f34c]" aria-label="5 out of 5 stars">
+                    <div
+                      role="img"
+                      className="flex items-center gap-1 text-[#b9f34c]"
+                      aria-label="5 out of 5 stars"
+                    >
                       {Array.from({ length: 5 }).map((_, i) => (
                         <Star key={i} className="size-3.5 fill-current" aria-hidden="true" />
                       ))}

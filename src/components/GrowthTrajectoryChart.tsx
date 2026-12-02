@@ -1,6 +1,3 @@
-import { motion } from 'motion/react';
-import { useReducedMotion } from '../hooks/useReducedMotion';
-
 interface TrajectoryPoint {
   label: string;
   before: number;
@@ -13,7 +10,6 @@ interface GrowthTrajectoryChartProps {
 }
 
 export function GrowthTrajectoryChart({ points, mode }: GrowthTrajectoryChartProps) {
-  const reducedMotion = useReducedMotion();
   const width = 440;
   const height = 156;
   const padX = 24;
@@ -96,16 +92,13 @@ export function GrowthTrajectoryChart({ points, mode }: GrowthTrajectoryChartPro
 
         <path d={areaPath} fill={`url(#areaGrad-${mode})`} />
 
-        <motion.path
+        <path
           key={mode}
           d={activePath}
           fill="none"
           stroke={mode === 'after' ? '#b9f34c' : '#b5abc7'}
           strokeWidth="2.5"
           strokeLinecap="round"
-          initial={reducedMotion ? false : { pathLength: 0, opacity: 0.4 }}
-          animate={{ pathLength: 1, opacity: 1 }}
-          transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
         />
 
         {activeCoords.map((pt, idx) => (

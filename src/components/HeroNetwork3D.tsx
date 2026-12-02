@@ -26,9 +26,11 @@ export function HeroNetwork3D() {
 
   useEffect(() => {
     const container = containerRef.current;
-    if (!container || !glInfo.supported || reducedMotion || contextLost) return;
+    if (!container || !glInfo.shouldRender3D || reducedMotion || contextLost) return;
 
-    const width = container.clientWidth || window.innerWidth;
+    let viewportW = window.innerWidth || 1280;
+    let viewportH = window.innerHeight || 720;
+    const width = container.clientWidth || viewportW;
     const height = container.clientHeight || 720;
 
     const renderer = new THREE.WebGLRenderer({
@@ -62,8 +64,8 @@ export function HeroNetwork3D() {
     signalLight.position.set(-5, -3, 4);
     scene.add(ambientLight, violetLight, signalLight);
 
-    // Subtle precision background nodes
-    const starCount = glInfo.isMobile ? 140 : 280;
+    // Subtle precision background dots (reduced count for fast frames)
+    const starCount = 120;
     const starPositions = new Float32Array(starCount * 3);
     for (let i = 0; i < starCount; i++) {
       starPositions[i * 3] = (Math.random() - 0.5) * 22;
@@ -73,7 +75,7 @@ export function HeroNetwork3D() {
     const starGeo = new THREE.BufferGeometry();
     starGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
     const starMat = new THREE.PointsMaterial({
-      size: 0.042,
+      size: 0.045,
       color: 0xb5abc7,
       transparent: true,
       opacity: 0.42,
@@ -85,10 +87,10 @@ export function HeroNetwork3D() {
 
     // Network cluster group
     const networkGroup = new THREE.Group();
-    networkGroup.position.set(glInfo.isMobile ? 0 : 1.15, 0.1, 0);
+    networkGroup.position.set(1.15, 0.1, 0);
     scene.add(networkGroup);
 
-    const nodeCount = glInfo.isMobile ? 48 : 96;
+    const nodeCount = 44;
     const seeds: NodeSeed[] = Array.from({ length: nodeCount }, (_, idx) => {
       const phi = Math.acos(1 - (2 * (idx + 0.5)) / nodeCount);
       const theta = Math.PI * (1 + Math.sqrt(5)) * idx;
@@ -99,12 +101,12 @@ export function HeroNetwork3D() {
         baseZ: Math.sin(phi) * Math.sin(theta) * spread * 0.85,
         phase: Math.random() * Math.PI * 2,
         speed: 0.35 + Math.random() * 0.45,
-        radius: idx % 7 === 0 ? 0.075 : 0.042 + (idx % 3) * 0.012,
-        isKey: idx % 7 === 0,
+        radius: idx % 6 === 0 ? 0.08 : 0.045 + (idx % 3) * 0.012,
+        isKey: idx % 6 === 0,
       };
     });
 
-    const nodeGeo = new THREE.IcosahedronGeometry(1, 1);
+    const nodeGeo = new THREE.IcosahedronGeometry(1, 0);
     const nodeMat = new THREE.MeshStandardMaterial({
       roughness: 0.22,
       metalness: 0.55,
@@ -126,7 +128,7 @@ export function HeroNetwork3D() {
     networkGroup.add(instancedNodes);
 
     // Dynamic connecting edges (LineSegments)
-    const maxLinks = nodeCount * 6;
+    const maxLinks = nodeCount * 5;
     const linePositions = new Float32Array(maxLinks * 6);
     const lineColors = new Float32Array(maxLinks * 6);
     const lineGeo = new THREE.BufferGeometry();
@@ -144,7 +146,7 @@ export function HeroNetwork3D() {
     networkGroup.add(lineSegments);
 
     // Flowing data packet pulses moving across nodes
-    const pulseCount = glInfo.isMobile ? 16 : 32;
+    const pulseCount = 14;
     const pulsePositions = new Float32Array(pulseCount * 3);
     const pulseGeo = new THREE.BufferGeometry();
     pulseGeo.setAttribute('position', new THREE.BufferAttribute(pulsePositions, 3));
@@ -161,56 +163,85 @@ export function HeroNetwork3D() {
     pulsePoints.frustumCulled = false;
     networkGroup.add(pulsePoints);
 
-    // Pre-compile shaders on hardware WebGL
     if (!glInfo.isSoftwareGl) {
       renderer.compile(scene, camera);
     }
 
     const pointer = { nx: 0, ny: 0, active: false };
     const handlePointerMove = (e: PointerEvent) => {
-      pointer.nx = (e.clientX / Math.max(window.innerWidth, 1) - 0.5) * 2;
-      pointer.ny = (e.clientY / Math.max(window.innerHeight, 1) - 0.5) * 2;
+      pointer.nx = (e.clientX / Math.max(viewportW, 1) - 0.5) * 2;
+      pointer.ny = (e.clientY / Math.max(viewportH, 1) - 0.5) * 2;
       pointer.active = true;
     };
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
 
-    const handleResize = () => {
-      if (!container) return;
-      const w = container.clientWidth || window.innerWidth;
-      const h = container.clientHeight || 720;
+    const resizeObserver = new ResizeObserver((entries) => {
+      const entry = entries[0];
+      if (!entry) return;
+      const w = entry.contentRect.width || window.innerWidth;
+      const h = entry.contentRect.height || 720;
+      viewportW = window.innerWidth || w;
+      viewportH = window.innerHeight || 720;
       camera.aspect = w / Math.max(h, 1);
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
-    };
-    window.addEventListener('resize', handleResize);
+    });
+    resizeObserver.observe(container);
 
     let scrollRatio = 0;
+    let scrollTicking = false;
     const handleScroll = () => {
-      scrollRatio = Math.min(window.scrollY / Math.max(window.innerHeight, 1), 1.5);
+      if (!scrollTicking) {
+        scrollTicking = true;
+        requestAnimationFrame(() => {
+          scrollTicking = false;
+          scrollRatio = Math.min(window.scrollY / Math.max(viewportH, 1), 1.5);
+        });
+      }
     };
     window.addEventListener('scroll', handleScroll, { passive: true });
 
     let isVisible = true;
+    let isTabVisible = !document.hidden;
+    let frameId = 0;
+    let disposed = false;
+
+    const clock = new THREE.Clock();
+    let elapsed = 0;
+
     const observer = new IntersectionObserver(
       (entries) => {
-        isVisible = Boolean(entries[0]?.isIntersecting);
+        const next = Boolean(entries[0]?.isIntersecting);
+        if (next && !isVisible && isTabVisible && !disposed) {
+          clock.getDelta();
+          scheduleNext();
+        }
+        isVisible = next;
       },
       { threshold: 0.05 }
     );
     observer.observe(container);
 
+    const handleVisibility = () => {
+      isTabVisible = !document.hidden;
+      if (isTabVisible && isVisible && !disposed) {
+        clock.getDelta();
+        scheduleNext();
+      } else if (!isTabVisible) {
+        cancelAnimationFrame(frameId);
+        clearTimeout(frameId);
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+
     const nodeCoords = new Float32Array(nodeCount * 3);
-    const clock = new THREE.Clock();
-    let elapsed = 0;
-    let frameId = 0;
-    let disposed = false;
 
     const afterDraw = (cb: () => void) => {
       const gl = renderer.getContext() as WebGL2RenderingContext;
       const sync = gl.fenceSync ? gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0) : null;
       gl.flush();
       const poll = () => {
-        if (disposed) return;
+        if (disposed || !isVisible || !isTabVisible) return;
         const state = sync && gl.getSyncParameter ? gl.getSyncParameter(sync, gl.SYNC_STATUS) : gl.SIGNALED;
         if (state === gl.UNSIGNALED) {
           frameId = window.setTimeout(poll, 5);
@@ -222,108 +253,106 @@ export function HeroNetwork3D() {
       frameId = window.setTimeout(poll, 5);
     };
 
-    const tick = () => {
-      if (disposed) return;
-      const delta = Math.min(clock.getDelta(), 0.1);
-
-      if (isVisible) {
-        elapsed += delta;
-
-        // Smooth camera parallax + mouse scroll depth
-        const targetCamX = pointer.active ? pointer.nx * 0.65 : 0;
-        const targetCamY = (pointer.active ? -pointer.ny * 0.45 : 0) - scrollRatio * 0.65;
-        const targetCamZ = 8.6 - scrollRatio * 1.15;
-        camera.position.x = THREE.MathUtils.damp(camera.position.x, targetCamX, 3.5, delta);
-        camera.position.y = THREE.MathUtils.damp(camera.position.y, targetCamY, 3.5, delta);
-        camera.position.z = THREE.MathUtils.damp(camera.position.z, targetCamZ, 3.5, delta);
-        camera.lookAt(0, 0, 0);
-
-        networkGroup.rotation.y = elapsed * 0.085 + scrollRatio * 0.45;
-        networkGroup.rotation.x = Math.sin(elapsed * 0.18) * 0.09 + scrollRatio * 0.15;
-        starPoints.rotation.y = -elapsed * 0.018;
-
-        for (let i = 0; i < nodeCount; i++) {
-          const s = seeds[i];
-          const x = s.baseX + Math.sin(elapsed * s.speed + s.phase) * 0.24;
-          const y = s.baseY + Math.cos(elapsed * s.speed * 0.8 + s.phase) * 0.2;
-          const z = s.baseZ + Math.sin(elapsed * s.speed * 0.6 + s.phase) * 0.22;
-
-          nodeCoords[i * 3] = x;
-          nodeCoords[i * 3 + 1] = y;
-          nodeCoords[i * 3 + 2] = z;
-
-          const pulseScale = s.isKey ? 1 + Math.sin(elapsed * 2.6 + s.phase) * 0.22 : 1;
-          _dummy.position.set(x, y, z);
-          _dummy.scale.setScalar(s.radius * pulseScale);
-          _dummy.updateMatrix();
-          instancedNodes.setMatrixAt(i, _dummy.matrix);
-        }
-        instancedNodes.instanceMatrix.needsUpdate = true;
-
-        // Update dynamic connections
-        let linkCount = 0;
-        const maxDist = 2.05;
-        for (let i = 0; i < nodeCount && linkCount < maxLinks; i++) {
-          const ax = nodeCoords[i * 3];
-          const ay = nodeCoords[i * 3 + 1];
-          const az = nodeCoords[i * 3 + 2];
-          for (let j = i + 1; j < nodeCount && linkCount < maxLinks; j++) {
-            const bx = nodeCoords[j * 3];
-            const by = nodeCoords[j * 3 + 1];
-            const bz = nodeCoords[j * 3 + 2];
-            const dx = ax - bx;
-            const dy = ay - by;
-            const dz = az - bz;
-            const distSq = dx * dx + dy * dy + dz * dz;
-            if (distSq < maxDist * maxDist) {
-              const dist = Math.sqrt(distSq);
-              const strength = Math.max(0.08, 1 - dist / maxDist);
-              const baseIdx = linkCount * 6;
-              linePositions[baseIdx] = ax;
-              linePositions[baseIdx + 1] = ay;
-              linePositions[baseIdx + 2] = az;
-              linePositions[baseIdx + 3] = bx;
-              linePositions[baseIdx + 4] = by;
-              linePositions[baseIdx + 5] = bz;
-
-              const colA = seeds[i].isKey ? signalColor : violetColor;
-              const colB = seeds[j].isKey ? signalColor : violetColor;
-              lineColors[baseIdx] = colA.r * strength;
-              lineColors[baseIdx + 1] = colA.g * strength;
-              lineColors[baseIdx + 2] = colA.b * strength;
-              lineColors[baseIdx + 3] = colB.r * strength;
-              lineColors[baseIdx + 4] = colB.g * strength;
-              lineColors[baseIdx + 5] = colB.b * strength;
-              linkCount++;
-            }
-          }
-        }
-        lineGeo.attributes.position.needsUpdate = true;
-        lineGeo.attributes.color.needsUpdate = true;
-        lineGeo.setDrawRange(0, linkCount * 2);
-
-        // Animate glowing data packets traveling between connected nodes
-        for (let p = 0; p < pulseCount; p++) {
-          const aIdx = (p * 5) % nodeCount;
-          const bIdx = (aIdx + 3) % nodeCount;
-          _posA.set(nodeCoords[aIdx * 3], nodeCoords[aIdx * 3 + 1], nodeCoords[aIdx * 3 + 2]);
-          _posB.set(nodeCoords[bIdx * 3], nodeCoords[bIdx * 3 + 1], nodeCoords[bIdx * 3 + 2]);
-          const t = (elapsed * 0.55 + p * 0.17) % 1;
-          _posA.lerp(_posB, t);
-          pulsePositions[p * 3] = _posA.x;
-          pulsePositions[p * 3 + 1] = _posA.y;
-          pulsePositions[p * 3 + 2] = _posA.z;
-        }
-        pulseGeo.attributes.position.needsUpdate = true;
-
-        renderer.render(scene, camera);
-      }
-
+    const scheduleNext = () => {
+      if (disposed || !isVisible || !isTabVisible) return;
       if (glInfo.isSoftwareGl) {
         afterDraw(tick);
       } else {
         frameId = requestAnimationFrame(tick);
       }
+    };
+
+    const tick = () => {
+      if (disposed || !isVisible || !isTabVisible) return;
+      const delta = Math.min(clock.getDelta(), 0.1);
+      elapsed += delta;
+
+      const targetCamX = pointer.active ? pointer.nx * 0.65 : 0;
+      const targetCamY = (pointer.active ? -pointer.ny * 0.45 : 0) - scrollRatio * 0.65;
+      const targetCamZ = 8.6 - scrollRatio * 1.15;
+      camera.position.x = THREE.MathUtils.damp(camera.position.x, targetCamX, 3.5, delta);
+      camera.position.y = THREE.MathUtils.damp(camera.position.y, targetCamY, 3.5, delta);
+      camera.position.z = THREE.MathUtils.damp(camera.position.z, targetCamZ, 3.5, delta);
+      camera.lookAt(0, 0, 0);
+
+      networkGroup.rotation.y = elapsed * 0.085 + scrollRatio * 0.45;
+      networkGroup.rotation.x = Math.sin(elapsed * 0.18) * 0.09 + scrollRatio * 0.15;
+      starPoints.rotation.y = -elapsed * 0.018;
+
+      for (let i = 0; i < nodeCount; i++) {
+        const s = seeds[i];
+        const x = s.baseX + Math.sin(elapsed * s.speed + s.phase) * 0.24;
+        const y = s.baseY + Math.cos(elapsed * s.speed * 0.8 + s.phase) * 0.2;
+        const z = s.baseZ + Math.sin(elapsed * s.speed * 0.6 + s.phase) * 0.22;
+
+        nodeCoords[i * 3] = x;
+        nodeCoords[i * 3 + 1] = y;
+        nodeCoords[i * 3 + 2] = z;
+
+        const pulseScale = s.isKey ? 1 + Math.sin(elapsed * 2.6 + s.phase) * 0.22 : 1;
+        _dummy.position.set(x, y, z);
+        _dummy.scale.setScalar(s.radius * pulseScale);
+        _dummy.updateMatrix();
+        instancedNodes.setMatrixAt(i, _dummy.matrix);
+      }
+      instancedNodes.instanceMatrix.needsUpdate = true;
+
+      let linkCount = 0;
+      const maxDist = 2.45;
+      for (let i = 0; i < nodeCount && linkCount < maxLinks; i++) {
+        const ax = nodeCoords[i * 3];
+        const ay = nodeCoords[i * 3 + 1];
+        const az = nodeCoords[i * 3 + 2];
+        for (let j = i + 1; j < nodeCount && linkCount < maxLinks; j++) {
+          const bx = nodeCoords[j * 3];
+          const by = nodeCoords[j * 3 + 1];
+          const bz = nodeCoords[j * 3 + 2];
+          const dx = ax - bx;
+          const dy = ay - by;
+          const dz = az - bz;
+          const distSq = dx * dx + dy * dy + dz * dz;
+          if (distSq < maxDist * maxDist) {
+            const dist = Math.sqrt(distSq);
+            const strength = Math.max(0.08, 1 - dist / maxDist);
+            const baseIdx = linkCount * 6;
+            linePositions[baseIdx] = ax;
+            linePositions[baseIdx + 1] = ay;
+            linePositions[baseIdx + 2] = az;
+            linePositions[baseIdx + 3] = bx;
+            linePositions[baseIdx + 4] = by;
+            linePositions[baseIdx + 5] = bz;
+
+            const colA = seeds[i].isKey ? signalColor : violetColor;
+            const colB = seeds[j].isKey ? signalColor : violetColor;
+            lineColors[baseIdx] = colA.r * strength;
+            lineColors[baseIdx + 1] = colA.g * strength;
+            lineColors[baseIdx + 2] = colA.b * strength;
+            lineColors[baseIdx + 3] = colB.r * strength;
+            lineColors[baseIdx + 4] = colB.g * strength;
+            lineColors[baseIdx + 5] = colB.b * strength;
+            linkCount++;
+          }
+        }
+      }
+      lineGeo.attributes.position.needsUpdate = true;
+      lineGeo.attributes.color.needsUpdate = true;
+      lineGeo.setDrawRange(0, linkCount * 2);
+
+      for (let p = 0; p < pulseCount; p++) {
+        const aIdx = (p * 3) % nodeCount;
+        const bIdx = (aIdx + 2) % nodeCount;
+        _posA.set(nodeCoords[aIdx * 3], nodeCoords[aIdx * 3 + 1], nodeCoords[aIdx * 3 + 2]);
+        _posB.set(nodeCoords[bIdx * 3], nodeCoords[bIdx * 3 + 1], nodeCoords[bIdx * 3 + 2]);
+        const t = (elapsed * 0.55 + p * 0.17) % 1;
+        _posA.lerp(_posB, t);
+        pulsePositions[p * 3] = _posA.x;
+        pulsePositions[p * 3 + 1] = _posA.y;
+        pulsePositions[p * 3 + 2] = _posA.z;
+      }
+      pulseGeo.attributes.position.needsUpdate = true;
+
+      renderer.render(scene, camera);
+      scheduleNext();
     };
 
     tick();
@@ -333,9 +362,10 @@ export function HeroNetwork3D() {
       cancelAnimationFrame(frameId);
       clearTimeout(frameId);
       observer.disconnect();
+      resizeObserver.disconnect();
+      document.removeEventListener('visibilitychange', handleVisibility);
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('pointermove', handlePointerMove);
-      window.removeEventListener('resize', handleResize);
       renderer.domElement.removeEventListener('webglcontextlost', handleLost);
 
       starGeo.dispose();
@@ -358,16 +388,6 @@ export function HeroNetwork3D() {
       ref={containerRef}
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 h-full w-full overflow-hidden"
-    >
-      {(!glInfo.supported || reducedMotion || contextLost) && (
-        <div
-          className="h-full w-full"
-          style={{
-            background:
-              'radial-gradient(ellipse at 70% 40%, rgba(155, 107, 255, 0.2) 0%, rgba(185, 243, 76, 0.08) 38%, rgba(18, 13, 26, 0) 74%)',
-          }}
-        />
-      )}
-    </div>
+    />
   );
 }

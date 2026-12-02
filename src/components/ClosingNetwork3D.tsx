@@ -11,7 +11,7 @@ export function ClosingNetwork3D() {
 
   useEffect(() => {
     const container = containerRef.current;
-    if (!container || !glInfo.supported || reducedMotion || contextLost) return;
+    if (!container || !glInfo.shouldRender3D || reducedMotion || contextLost) return;
 
     const width = container.clientWidth || window.innerWidth;
     const height = container.clientHeight || 420;
@@ -37,7 +37,7 @@ export function ClosingNetwork3D() {
     camera.position.set(0, 1.4, 5.8);
     camera.lookAt(0, -0.2, 0);
 
-    const count = glInfo.isMobile ? 96 : 220;
+    const count = 110;
     const cols = Math.ceil(Math.sqrt(count * 2));
     const rows = Math.ceil(count / cols);
     const positions = new Float32Array(count * 3);
@@ -65,7 +65,7 @@ export function ClosingNetwork3D() {
     geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
 
     const mat = new THREE.PointsMaterial({
-      size: 0.065,
+      size: 0.068,
       vertexColors: true,
       transparent: true,
       opacity: 0.65,
@@ -76,36 +76,31 @@ export function ClosingNetwork3D() {
     const points = new THREE.Points(geo, mat);
     scene.add(points);
 
-    const handleResize = () => {
-      if (!container) return;
-      const w = container.clientWidth || window.innerWidth;
-      const h = container.clientHeight || 420;
+    const resizeObserver = new ResizeObserver((entries) => {
+      const entry = entries[0];
+      if (!entry) return;
+      const w = entry.contentRect.width || window.innerWidth;
+      const h = entry.contentRect.height || 420;
       camera.aspect = w / Math.max(h, 1);
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
-    };
-    window.addEventListener('resize', handleResize);
+    });
+    resizeObserver.observe(container);
 
     let isVisible = true;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        isVisible = Boolean(entries[0]?.isIntersecting);
-      },
-      { threshold: 0.05 }
-    );
-    observer.observe(container);
+    let isTabVisible = !document.hidden;
+    let frameId = 0;
+    let disposed = false;
 
     const clock = new THREE.Clock();
     let elapsed = 0;
-    let frameId = 0;
-    let disposed = false;
 
     const afterDraw = (cb: () => void) => {
       const gl = renderer.getContext() as WebGL2RenderingContext;
       const sync = gl.fenceSync ? gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0) : null;
       gl.flush();
       const poll = () => {
-        if (disposed) return;
+        if (disposed || !isVisible || !isTabVisible) return;
         const state = sync && gl.getSyncParameter ? gl.getSyncParameter(sync, gl.SYNC_STATUS) : gl.SIGNALED;
         if (state === gl.UNSIGNALED) {
           frameId = window.setTimeout(poll, 5);
@@ -117,29 +112,57 @@ export function ClosingNetwork3D() {
       frameId = window.setTimeout(poll, 5);
     };
 
-    const tick = () => {
-      if (disposed) return;
-      const delta = Math.min(clock.getDelta(), 0.1);
-
-      if (isVisible) {
-        elapsed += delta;
-        const posAttr = geo.getAttribute('position') as THREE.BufferAttribute;
-        for (let i = 0; i < count; i++) {
-          const x = posAttr.getX(i);
-          const z = posAttr.getZ(i);
-          const y = Math.sin(x * 0.45 + elapsed * 0.55) * 0.28 + Math.cos(z * 0.6 + elapsed * 0.4) * 0.22 - 0.5;
-          posAttr.setY(i, y);
-        }
-        posAttr.needsUpdate = true;
-        points.rotation.y = Math.sin(elapsed * 0.08) * 0.08;
-        renderer.render(scene, camera);
-      }
-
+    const scheduleNext = () => {
+      if (disposed || !isVisible || !isTabVisible) return;
       if (glInfo.isSoftwareGl) {
         afterDraw(tick);
       } else {
         frameId = requestAnimationFrame(tick);
       }
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const next = Boolean(entries[0]?.isIntersecting);
+        if (next && !isVisible && isTabVisible && !disposed) {
+          clock.getDelta();
+          scheduleNext();
+        }
+        isVisible = next;
+      },
+      { threshold: 0.05 }
+    );
+    observer.observe(container);
+
+    const handleVisibility = () => {
+      isTabVisible = !document.hidden;
+      if (isTabVisible && isVisible && !disposed) {
+        clock.getDelta();
+        scheduleNext();
+      } else if (!isTabVisible) {
+        cancelAnimationFrame(frameId);
+        clearTimeout(frameId);
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+
+    const tick = () => {
+      if (disposed || !isVisible || !isTabVisible) return;
+      const delta = Math.min(clock.getDelta(), 0.1);
+      elapsed += delta;
+
+      const posAttr = geo.getAttribute('position') as THREE.BufferAttribute;
+      for (let i = 0; i < count; i++) {
+        const x = posAttr.getX(i);
+        const z = posAttr.getZ(i);
+        const y = Math.sin(x * 0.45 + elapsed * 0.55) * 0.28 + Math.cos(z * 0.6 + elapsed * 0.4) * 0.22 - 0.5;
+        posAttr.setY(i, y);
+      }
+      posAttr.needsUpdate = true;
+      points.rotation.y = Math.sin(elapsed * 0.08) * 0.08;
+      renderer.render(scene, camera);
+
+      scheduleNext();
     };
 
     tick();
@@ -149,7 +172,8 @@ export function ClosingNetwork3D() {
       cancelAnimationFrame(frameId);
       clearTimeout(frameId);
       observer.disconnect();
-      window.removeEventListener('resize', handleResize);
+      resizeObserver.disconnect();
+      document.removeEventListener('visibilitychange', handleVisibility);
       renderer.domElement.removeEventListener('webglcontextlost', handleLost);
       geo.dispose();
       mat.dispose();
@@ -165,16 +189,6 @@ export function ClosingNetwork3D() {
       ref={containerRef}
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 h-full w-full opacity-85"
-    >
-      {(!glInfo.supported || reducedMotion || contextLost) && (
-        <div
-          className="h-full w-full"
-          style={{
-            background:
-              'radial-gradient(ellipse at 50% 60%, rgba(155, 107, 255, 0.18) 0%, rgba(185, 243, 76, 0.06) 40%, rgba(18, 13, 26, 0) 75%)',
-          }}
-        />
-      )}
-    </div>
+    />
   );
 }

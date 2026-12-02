@@ -114,7 +114,11 @@ export const SOCIAL_ICON_ITEMS = [
 
 export function SocialIconRow({ compact = false }: { compact?: boolean }) {
   return (
-    <div className="flex flex-wrap items-center gap-2.5" aria-label="Social and freelancing profiles">
+    <div
+      role="group"
+      className="flex flex-wrap items-center gap-2.5"
+      aria-label="Social and freelancing profiles"
+    >
       {SOCIAL_ICON_ITEMS.map(({ id, label, href, external, Icon }) => (
         <a
           key={id}

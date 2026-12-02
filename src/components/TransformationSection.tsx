@@ -1,11 +1,9 @@
 import { useState } from 'react';
-import { motion } from 'motion/react';
 import { ArrowUpRight, Check } from 'lucide-react';
 import { TRANSFORMATION_CASES, type TransformationCase } from '../data/portfolioData';
 import { SectionMarker } from './SectionMarker';
 import { TiltCard } from './TiltCard';
 import { GrowthTrajectoryChart } from './GrowthTrajectoryChart';
-import { useReducedMotion } from '../hooks/useReducedMotion';
 
 interface TransformationSectionProps {
   onRequestAudit: (prefillContext?: string) => void;
@@ -14,7 +12,6 @@ interface TransformationSectionProps {
 type CategoryFilter = 'all' | 'seo' | 'social' | 'cro';
 
 export function TransformationSection({ onRequestAudit }: TransformationSectionProps) {
-  const reducedMotion = useReducedMotion();
   const [filter, setFilter] = useState<CategoryFilter>('all');
   const [viewModeById, setViewModeById] = useState<Record<string, 'before' | 'after'>>({});
   const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({});
@@ -29,7 +26,7 @@ export function TransformationSection({ onRequestAudit }: TransformationSectionP
   };
 
   return (
-    <section id="results" className="relative py-14 sm:py-20">
+    <section id="results" className="below-fold-section relative py-14 sm:py-20">
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
           <SectionMarker
@@ -58,9 +55,11 @@ export function TransformationSection({ onRequestAudit }: TransformationSectionP
               return (
                 <button
                   key={tab.id}
+                  id={`cases-tab-${tab.id}`}
                   type="button"
                   role="tab"
                   aria-selected={active}
+                  aria-controls="cases-tabpanel"
                   onClick={() => setFilter(tab.id)}
                   className={`whitespace-nowrap shrink-0 rounded-lg px-3.5 py-2 text-xs font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9b6bff] ${
                     active
@@ -75,19 +74,18 @@ export function TransformationSection({ onRequestAudit }: TransformationSectionP
           </div>
         </div>
 
-        <div className="mt-8 space-y-8">
-          {visibleCases.map((item: TransformationCase, index: number) => {
+        <div
+          id="cases-tabpanel"
+          role="tabpanel"
+          aria-labelledby={`cases-tab-${filter}`}
+          className="mt-8 space-y-8"
+        >
+          {visibleCases.map((item: TransformationCase) => {
             const mode = getMode(item.id);
             const isBroken = brokenImages[item.id];
 
             return (
-              <motion.article
-                key={item.id}
-                initial={reducedMotion ? false : { opacity: 0, y: 24 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.15 }}
-                transition={{ duration: 0.65, delay: index * 0.08, ease: [0.22, 1, 0.36, 1] }}
-              >
+              <article key={item.id}>
                 <TiltCard maxTilt={2.5} className="p-6 sm:p-8 lg:p-10">
                   <div className="grid gap-8 lg:grid-cols-12 lg:items-stretch">
                     <div className="flex flex-col justify-between gap-5 lg:col-span-5">
@@ -96,6 +94,10 @@ export function TransformationSection({ onRequestAudit }: TransformationSectionP
                           <img
                             src={item.image}
                             alt={item.imageAlt}
+                            width={800}
+                            height={598}
+                            loading="lazy"
+                            decoding="async"
                             referrerPolicy="no-referrer"
                             onError={() => setBrokenImages((prev) => ({ ...prev, [item.id]: true }))}
                             className="h-full w-full object-cover transition-transform duration-700 hover:scale-[1.03]"
@@ -217,7 +219,7 @@ export function TransformationSection({ onRequestAudit }: TransformationSectionP
                     </div>
                   </div>
                 </TiltCard>
-              </motion.article>
+              </article>
             );
           })}
         </div>

@@ -137,6 +137,11 @@ summary {
   inset: 0;
 }
 
+.below-fold-section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 720px;
+}
+
 @keyframes marqueeScroll {
   0% {
     transform: translateX(0);

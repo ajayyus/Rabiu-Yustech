@@ -1,5 +1,4 @@
-import { useEffect, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -11,28 +10,17 @@ import {
   Star,
   X,
 } from 'lucide-react';
-import { AuditModal } from './components/AuditModal';
-import { ClosingNetwork3D } from './components/ClosingNetwork3D';
 import { CountUp } from './components/CountUp';
-import { CrystalGrowthOrb3D } from './components/CrystalGrowthOrb3D';
 import { HeadingWithAccent } from './components/HeadingWithAccent';
-import { HeroNetwork3D } from './components/HeroNetwork3D';
-import { PackageFinder } from './components/PackageFinder';
 import {
-  AboutPage,
-  ContactPage,
-  FaqPage,
-  PackagesPage,
-  ReviewsPage,
-  ServicesPage,
-  WorkPage,
-} from './components/Pages';
-import { ProjectDetailModal } from './components/ProjectDetailModal';
+  ClosingNetworkSlot,
+  CrystalGrowthOrbSlot,
+  HeroNetworkSlot,
+} from './components/LazyThreeGate';
 import { ScrollExperience } from './components/ScrollExperience';
 import { SectionMarker } from './components/SectionMarker';
 import { SocialIconRow } from './components/SocialIcons';
 import { TiltCard } from './components/TiltCard';
-import { TransformationSection } from './components/TransformationSection';
 import {
   CLIENT_REVIEWS,
   CONTACT_LINKS,
@@ -45,6 +33,34 @@ import {
   TRUST_STATS,
 } from './data/portfolioData';
 import { useReducedMotion } from './hooks/useReducedMotion';
+
+const TransformationSection = lazy(() =>
+  import('./components/TransformationSection').then((m) => ({ default: m.TransformationSection }))
+);
+const PackageFinder = lazy(() =>
+  import('./components/PackageFinder').then((m) => ({ default: m.PackageFinder }))
+);
+const AuditModal = lazy(() =>
+  import('./components/AuditModal').then((m) => ({ default: m.AuditModal }))
+);
+const ProjectDetailModal = lazy(() =>
+  import('./components/ProjectDetailModal').then((m) => ({ default: m.ProjectDetailModal }))
+);
+const WorkPage = lazy(() => import('./components/Pages').then((m) => ({ default: m.WorkPage })));
+const ServicesPage = lazy(() =>
+  import('./components/Pages').then((m) => ({ default: m.ServicesPage }))
+);
+const PackagesPage = lazy(() =>
+  import('./components/Pages').then((m) => ({ default: m.PackagesPage }))
+);
+const AboutPage = lazy(() => import('./components/Pages').then((m) => ({ default: m.AboutPage })));
+const ReviewsPage = lazy(() =>
+  import('./components/Pages').then((m) => ({ default: m.ReviewsPage }))
+);
+const FaqPage = lazy(() => import('./components/Pages').then((m) => ({ default: m.FaqPage })));
+const ContactPage = lazy(() =>
+  import('./components/Pages').then((m) => ({ default: m.ContactPage }))
+);
 
 type PageRoute = 'home' | 'work' | 'services' | 'packages' | 'about' | 'reviews' | 'faq' | 'contact';
 
@@ -138,6 +154,7 @@ export default function App() {
                   alt=""
                   width={32}
                   height={26}
+                  decoding="async"
                   referrerPolicy="no-referrer"
                   onError={() => setLogoBroken(true)}
                   className="w-6 object-contain"
@@ -219,19 +236,12 @@ export default function App() {
       </header>
 
       <main id="main">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={page}
-            initial={reducedMotion ? false : { opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={reducedMotion ? undefined : { opacity: 0, y: -10 }}
-            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-          >
-            {page === 'home' && (
-              <>
-                {/* Hero Section */}
-                <section id="top" className="relative overflow-hidden pb-14 pt-8 sm:pb-20 sm:pt-12">
-                  <HeroNetwork3D />
+        <div key={page} className="transition-opacity duration-200">
+          {page === 'home' && (
+            <>
+              {/* Hero Section */}
+              <section id="top" className="relative overflow-hidden pb-14 pt-8 sm:pb-20 sm:pt-12">
+                <HeroNetworkSlot />
 
                   <div className="relative z-10 mx-auto max-w-6xl px-5 sm:px-8">
                     <div className="grid gap-10 lg:grid-cols-12 lg:items-stretch">
@@ -288,21 +298,14 @@ export default function App() {
                       </div>
 
                       {/* Right Column: Circular Rabiu Yusuf Portrait Frame with Edge Pro Badge */}
-                      <motion.div
-                        initial={reducedMotion ? false : { opacity: 0, y: 18 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
-                        className="flex flex-col items-center justify-center lg:col-span-5"
-                      >
+                      <div className="flex flex-col items-center justify-center lg:col-span-5">
                         <div className="relative aspect-square w-64 sm:w-76 lg:w-[340px]">
-                          <div
-                            aria-label="Verified Pro Specialist"
-                            className="absolute right-[4%] top-[8%] z-20 inline-flex items-center gap-1.5 rounded-md border border-[#b9f34c]/80 bg-[#120d1a] px-2.5 py-1 shadow-[0_6px_18px_rgba(0,0,0,0.78)]"
-                          >
+                          <div className="absolute right-[4%] top-[8%] z-20 inline-flex items-center gap-1.5 rounded-md border border-[#b9f34c]/80 bg-[#120d1a] px-2.5 py-1 shadow-[0_6px_18px_rgba(0,0,0,0.78)]">
                             <BadgeCheck className="size-3.5 text-[#b9f34c]" aria-hidden="true" />
                             <span className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[#b9f34c]">
                               PRO
                             </span>
+                            <span className="sr-only">Verified Specialist</span>
                           </div>
 
                           <div className="h-full w-full rounded-full border-2 border-[#9b6bff]/55 bg-[#1a1325] p-2 shadow-[0_18px_45px_rgba(0,0,0,0.65)]">
@@ -311,6 +314,11 @@ export default function App() {
                                 <img
                                   src={PORTRAIT_IMAGE}
                                   alt="Rabiu Yusuf — Pro eCommerce Growth Specialist"
+                                  width={680}
+                                  height={744}
+                                  loading="eager"
+                                  decoding="sync"
+                                  fetchPriority="high"
                                   onError={() => setPortraitBroken(true)}
                                   className="h-full w-full object-cover object-top"
                                 />
@@ -334,7 +342,7 @@ export default function App() {
                             SEO &amp; GEO · Social Commerce · Shopify CRO
                           </p>
                         </div>
-                      </motion.div>
+                      </div>
                     </div>
 
                     {/* Full-Width 4-Column KPI Strip */}
@@ -400,12 +408,14 @@ export default function App() {
                 </div>
 
                 {/* Section 01: SEO Low-to-High & Social Zero-to-Sales Case Studies */}
-                <TransformationSection
-                  onRequestAudit={(prefill) => openAuditModal(prefill || 'Free Store & SEO Audit', true)}
-                />
+                <Suspense fallback={<section id="results" className="py-14 sm:py-20" aria-busy="true" />}>
+                  <TransformationSection
+                    onRequestAudit={(prefill) => openAuditModal(prefill || 'Free Store & SEO Audit', true)}
+                  />
+                </Suspense>
 
                 {/* Selected Store Work — Lavender Paper Contrast Band */}
-                <section id="work" className="bg-[#faf9fc] py-14 text-[#191422] sm:py-20">
+                <section id="work" className="below-fold-section bg-[#faf9fc] py-14 text-[#191422] sm:py-20">
                   <div className="mx-auto max-w-6xl px-5 sm:px-8">
                     <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
                       <SectionMarker
@@ -426,28 +436,18 @@ export default function App() {
                     </div>
 
                     <div className="mt-8 sm:mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-                      {INDUSTRY_PROJECTS.map((project, idx) => (
-                        <motion.div
-                          key={project.id}
-                          initial={reducedMotion ? false : { opacity: 0, y: 18 }}
-                          whileInView={{ opacity: 1, y: 0 }}
-                          viewport={{ once: true, amount: 0.15 }}
-                          transition={{ duration: 0.55, delay: idx * 0.05, ease: [0.22, 1, 0.36, 1] }}
-                        >
+                      {INDUSTRY_PROJECTS.map((project) => (
+                        <div key={project.id}>
                           <TiltCard
                             lightMode
                             maxTilt={4}
                             glowColor="rgba(109, 40, 217, 0.1)"
-                            className="h-full cursor-pointer p-6 transition-shadow hover:shadow-lg"
-                            onClick={() => setSelectedProject(project)}
+                            className="h-full p-6 transition-shadow hover:shadow-lg"
                           >
                             <button
                               type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setSelectedProject(project);
-                              }}
-                              className="flex h-full w-full flex-col justify-between text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6d28d9]"
+                              onClick={() => setSelectedProject(project)}
+                              className="flex h-full w-full cursor-pointer flex-col justify-between text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6d28d9]"
                             >
                               <div>
                                 <div className="flex items-center justify-between text-xs text-[#5d536b]">
@@ -471,14 +471,14 @@ export default function App() {
                               </div>
                             </button>
                           </TiltCard>
-                        </motion.div>
+                        </div>
                       ))}
                     </div>
                   </div>
                 </section>
 
                 {/* Interactive Capabilities & 7 Growth Disciplines */}
-                <section id="services" className="relative py-14 sm:py-20">
+                <section id="services" className="below-fold-section relative py-14 sm:py-20">
                   <div className="mx-auto max-w-6xl px-5 sm:px-8">
                     <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
                       <SectionMarker
@@ -499,53 +499,62 @@ export default function App() {
                     </div>
 
                     <div className="mt-8 sm:mt-10 grid gap-8 lg:grid-cols-12">
-                      <div className="space-y-2 lg:col-span-5" role="tablist" aria-label="Growth disciplines">
-                        {SERVICES.map((svc) => {
-                          const isActive = svc.id === activeService.id;
-                          return (
-                            <button
-                              key={svc.id}
-                              type="button"
-                              role="tab"
-                              aria-selected={isActive}
-                              onClick={() => setActiveServiceId(svc.id)}
-                              className={`flex w-full items-center justify-between gap-4 rounded-xl border px-4 py-3.5 text-left transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9b6bff] ${
-                                isActive
-                                  ? 'border-[#9b6bff]/60 bg-[#1e1530] text-[#f3eff9]'
-                                  : 'border-[#d6c6f0]/10 bg-[#1a1325]/60 text-[#b5abc7] hover:border-[#9b6bff]/40 hover:text-[#f3eff9]'
-                              }`}
-                            >
-                              <div className="flex min-w-0 items-center gap-3">
-                                <span className="tabular-nums text-xs font-semibold text-[#b9f34c]">
-                                  {svc.number}
-                                </span>
-                                <span className="truncate text-sm font-medium">
-                                  {svc.titlePrefix}
-                                  {svc.titleAccent}
-                                </span>
-                              </div>
-                              <ChevronRight
-                                className={`size-4 shrink-0 transition-transform ${
-                                  isActive ? 'translate-x-0.5 text-[#b9f34c]' : 'text-[#847899]'
+                      <div className="space-y-4 lg:col-span-5">
+                        <div className="space-y-2" role="tablist" aria-label="Growth disciplines">
+                          {SERVICES.map((svc) => {
+                            const isActive = svc.id === activeService.id;
+                            return (
+                              <button
+                                key={svc.id}
+                                id={`service-tab-${svc.id}`}
+                                type="button"
+                                role="tab"
+                                aria-selected={isActive}
+                                aria-controls="service-tabpanel"
+                                onClick={() => setActiveServiceId(svc.id)}
+                                className={`flex w-full items-center justify-between gap-4 rounded-xl border px-4 py-3.5 text-left transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9b6bff] ${
+                                  isActive
+                                    ? 'border-[#9b6bff]/60 bg-[#1e1530] text-[#f3eff9]'
+                                    : 'border-[#d6c6f0]/10 bg-[#1a1325]/60 text-[#b5abc7] hover:border-[#9b6bff]/40 hover:text-[#f3eff9]'
                                 }`}
-                                aria-hidden="true"
-                              />
-                            </button>
-                          );
-                        })}
+                              >
+                                <div className="flex min-w-0 items-center gap-3">
+                                  <span className="tabular-nums text-xs font-semibold text-[#b9f34c]">
+                                    {svc.number}
+                                  </span>
+                                  <span className="truncate text-sm font-medium">
+                                    {svc.titlePrefix}
+                                    {svc.titleAccent}
+                                  </span>
+                                </div>
+                                <ChevronRight
+                                  className={`size-4 shrink-0 transition-transform ${
+                                    isActive ? 'translate-x-0.5 text-[#b9f34c]' : 'text-[#847899]'
+                                  }`}
+                                  aria-hidden="true"
+                                />
+                              </button>
+                            );
+                          })}
+                        </div>
 
-                        <div className="mt-4 overflow-hidden rounded-2xl border border-[#d6c6f0]/18 bg-[#171022]/92 p-4">
+                        <div className="overflow-hidden rounded-2xl border border-[#d6c6f0]/18 bg-[#171022]/92 p-4">
                           <div className="flex items-center justify-between text-xs text-[#b5abc7]">
                             <span className="eyebrow text-[#b9f34c]">Connected Commerce Core</span>
                             <span className="tabular-nums text-[#847899]">Interactive 3D · Move pointer</span>
                           </div>
                           <div className="mt-2 h-56 w-full cursor-grab active:cursor-grabbing">
-                            <CrystalGrowthOrb3D />
+                            <CrystalGrowthOrbSlot />
                           </div>
                         </div>
                       </div>
 
-                      <div className="lg:col-span-7">
+                      <div
+                        id="service-tabpanel"
+                        role="tabpanel"
+                        aria-labelledby={`service-tab-${activeService.id}`}
+                        className="lg:col-span-7"
+                      >
                         <TiltCard maxTilt={2.5} className="h-full p-7 sm:p-9">
                           <div className="flex h-full flex-col justify-between">
                             <div>
@@ -622,10 +631,12 @@ export default function App() {
                 </section>
 
                 {/* Section 04: Interactive 2-Tap Package Finder & Free Audit Pricing */}
-                <PackageFinder onSelectPackage={(pkgName, isFree) => openAuditModal(pkgName, isFree)} />
+                <Suspense fallback={<section id="packages" className="py-14 sm:py-20" aria-busy="true" />}>
+                  <PackageFinder onSelectPackage={(pkgName, isFree) => openAuditModal(pkgName, isFree)} />
+                </Suspense>
 
                 {/* Verified Client Reviews & 6-Step Growth Process */}
-                <section id="reviews" className="bg-[#faf9fc] py-14 text-[#191422] sm:py-20">
+                <section id="reviews" className="below-fold-section bg-[#faf9fc] py-14 text-[#191422] sm:py-20">
                   <div className="mx-auto max-w-6xl px-5 sm:px-8">
                     <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
                       <SectionMarker
@@ -658,7 +669,11 @@ export default function App() {
                           <div className="flex h-full flex-col justify-between">
                             <div>
                               <div className="flex items-center justify-between gap-2">
-                                <div className="flex items-center gap-1 text-[#6d28d9]" aria-label="5 out of 5 stars">
+                                <div
+                                  role="img"
+                                  className="flex items-center gap-1 text-[#6d28d9]"
+                                  aria-label="5 out of 5 stars"
+                                >
                                   {Array.from({ length: 5 }).map((_, i) => (
                                     <Star key={i} className="size-3.5 fill-current" aria-hidden="true" />
                                   ))}
@@ -734,8 +749,8 @@ export default function App() {
                 </section>
 
                 {/* Final Conversion CTA Band */}
-                <section className="relative overflow-hidden py-16 sm:py-20">
-                  <ClosingNetwork3D />
+                <section className="below-fold-section relative overflow-hidden py-16 sm:py-20">
+                  <ClosingNetworkSlot />
                   <div
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#9b6bff]/50 to-transparent"
@@ -780,30 +795,33 @@ export default function App() {
               </>
             )}
 
-            {page === 'work' && (
-              <WorkPage
-                onOpenAudit={openAuditModal}
-                onSelectProject={(project) => setSelectedProject(project)}
-              />
+            {page !== 'home' && (
+              <Suspense fallback={<div className="mx-auto min-h-[60vh] max-w-6xl px-5 py-20 sm:px-8" aria-busy="true" />}>
+                {page === 'work' && (
+                  <WorkPage
+                    onOpenAudit={openAuditModal}
+                    onSelectProject={(project) => setSelectedProject(project)}
+                  />
+                )}
+
+                {page === 'services' && <ServicesPage onOpenAudit={openAuditModal} />}
+
+                {page === 'packages' && <PackagesPage onOpenAudit={openAuditModal} />}
+
+                {page === 'about' && <AboutPage onOpenAudit={openAuditModal} />}
+
+                {page === 'reviews' && <ReviewsPage />}
+
+                {page === 'faq' && <FaqPage onOpenAudit={openAuditModal} />}
+
+                {page === 'contact' && <ContactPage />}
+              </Suspense>
             )}
-
-            {page === 'services' && <ServicesPage onOpenAudit={openAuditModal} />}
-
-            {page === 'packages' && <PackagesPage onOpenAudit={openAuditModal} />}
-
-            {page === 'about' && <AboutPage onOpenAudit={openAuditModal} />}
-
-            {page === 'reviews' && <ReviewsPage />}
-
-            {page === 'faq' && <FaqPage onOpenAudit={openAuditModal} />}
-
-            {page === 'contact' && <ContactPage />}
-          </motion.div>
-        </AnimatePresence>
+          </div>
       </main>
 
       {/* Quiet Editorial Footer with All Site Pages */}
-      <footer className="border-t border-[#d6c6f0]/12 bg-[#120d1a] py-12">
+      <footer className="below-fold-section border-t border-[#d6c6f0]/12 bg-[#120d1a] py-12">
         <div className="mx-auto flex max-w-6xl flex-col gap-8 px-5 sm:px-8 md:flex-row md:items-start md:justify-between">
           <div>
             <button
@@ -818,6 +836,8 @@ export default function App() {
                     alt=""
                     width={32}
                     height={26}
+                    loading="lazy"
+                    decoding="async"
                     referrerPolicy="no-referrer"
                     className="w-6 object-contain"
                   />
@@ -866,18 +886,26 @@ export default function App() {
         </div>
       </footer>
 
-      <AuditModal
-        isOpen={modalState.open}
-        onClose={() => setModalState((prev) => ({ ...prev, open: false }))}
-        initialPackage={modalState.packageName}
-        initialIsFreeAudit={modalState.isFreeAudit}
-      />
+      {modalState.open && (
+        <Suspense fallback={null}>
+          <AuditModal
+            isOpen={modalState.open}
+            onClose={() => setModalState((prev) => ({ ...prev, open: false }))}
+            initialPackage={modalState.packageName}
+            initialIsFreeAudit={modalState.isFreeAudit}
+          />
+        </Suspense>
+      )}
 
-      <ProjectDetailModal
-        project={selectedProject}
-        onClose={() => setSelectedProject(null)}
-        onRequestAudit={(prefill) => openAuditModal(prefill, true)}
-      />
+      {selectedProject && (
+        <Suspense fallback={null}>
+          <ProjectDetailModal
+            project={selectedProject}
+            onClose={() => setSelectedProject(null)}
+            onRequestAudit={(prefill) => openAuditModal(prefill, true)}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

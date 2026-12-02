@@ -12,7 +12,7 @@ export function CrystalGrowthOrb3D() {
 
   useEffect(() => {
     const container = containerRef.current;
-    if (!container || !glInfo.supported || reducedMotion || contextLost) return;
+    if (!container || !glInfo.shouldRender3D || reducedMotion || contextLost) return;
 
     const width = container.clientWidth || 440;
     const height = container.clientHeight || 360;
@@ -51,11 +51,9 @@ export function CrystalGrowthOrb3D() {
     rimLight.position.set(-4, -3, 2);
     scene.add(hemi, keyLight, rimLight);
 
-    // Composite 6-part 3D Growth Core assembly
     const rootGroup = new THREE.Group();
     scene.add(rootGroup);
 
-    // 1. Extruded faceted emblem prism (R/Growth wedge)
     const shape = new THREE.Shape();
     shape.moveTo(-1.0, -0.95);
     shape.lineTo(-0.35, -0.95);
@@ -71,8 +69,8 @@ export function CrystalGrowthOrb3D() {
       bevelEnabled: true,
       bevelThickness: 0.08,
       bevelSize: 0.06,
-      bevelSegments: 3,
-      curveSegments: 12,
+      bevelSegments: 2,
+      curveSegments: 8,
     });
     prismGeo.center();
 
@@ -93,7 +91,6 @@ export function CrystalGrowthOrb3D() {
     const prismMesh = new THREE.Mesh(prismGeo, crystalMat);
     rootGroup.add(prismMesh);
 
-    // 2. Inner luminous data core
     const coreGeo = new THREE.OctahedronGeometry(0.42, 0);
     const coreMat = new THREE.MeshStandardMaterial({
       color: 0xb9f34c,
@@ -106,8 +103,7 @@ export function CrystalGrowthOrb3D() {
     coreMesh.position.set(0, 0.18, 0);
     rootGroup.add(coreMesh);
 
-    // 3. Primary Chartreuse Orbital Ring
-    const ring1Geo = new THREE.TorusGeometry(1.78, 0.022, 16, 96);
+    const ring1Geo = new THREE.TorusGeometry(1.78, 0.022, 10, 56);
     const ring1Mat = new THREE.MeshStandardMaterial({
       color: 0xb9f34c,
       metalness: 0.9,
@@ -118,8 +114,7 @@ export function CrystalGrowthOrb3D() {
     ring1.rotation.set(Math.PI / 3, 0, 0);
     rootGroup.add(ring1);
 
-    // 4. Secondary Violet Orbital Ring
-    const ring2Geo = new THREE.TorusGeometry(2.08, 0.015, 16, 96);
+    const ring2Geo = new THREE.TorusGeometry(2.08, 0.015, 10, 56);
     const ring2Mat = new THREE.MeshStandardMaterial({
       color: 0x9b6bff,
       emissive: 0x9b6bff,
@@ -131,8 +126,7 @@ export function CrystalGrowthOrb3D() {
     ring2.rotation.set(-Math.PI / 4, Math.PI / 4, 0);
     rootGroup.add(ring2);
 
-    // 5 & 6. Orbiting satellite nodes attached to rings
-    const satGeo = new THREE.IcosahedronGeometry(0.075, 1);
+    const satGeo = new THREE.IcosahedronGeometry(0.075, 0);
     const sat1Mat = new THREE.MeshStandardMaterial({
       color: 0xb9f34c,
       emissive: 0xb9f34c,
@@ -156,48 +150,55 @@ export function CrystalGrowthOrb3D() {
     }
 
     const pointer = { nx: 0, ny: 0, active: false };
+    let cachedRect: { left: number; top: number; width: number; height: number } | null = null;
+
+    const handlePointerEnter = () => {
+      const r = container.getBoundingClientRect();
+      cachedRect = { left: r.left, top: r.top, width: r.width, height: r.height };
+    };
     const handlePointerMove = (e: PointerEvent) => {
-      const rect = container.getBoundingClientRect();
-      pointer.nx = ((e.clientX - rect.left) / Math.max(rect.width, 1) - 0.5) * 2;
-      pointer.ny = ((e.clientY - rect.top) / Math.max(rect.height, 1) - 0.5) * 2;
+      if (!cachedRect) {
+        const r = container.getBoundingClientRect();
+        cachedRect = { left: r.left, top: r.top, width: r.width, height: r.height };
+      }
+      pointer.nx = ((e.clientX - cachedRect.left) / Math.max(cachedRect.width, 1) - 0.5) * 2;
+      pointer.ny = ((e.clientY - cachedRect.top) / Math.max(cachedRect.height, 1) - 0.5) * 2;
       pointer.active = true;
     };
     const handlePointerLeave = () => {
       pointer.active = false;
+      cachedRect = null;
     };
-    container.addEventListener('pointermove', handlePointerMove);
-    container.addEventListener('pointerleave', handlePointerLeave);
+    container.addEventListener('pointerenter', handlePointerEnter, { passive: true });
+    container.addEventListener('pointermove', handlePointerMove, { passive: true });
+    container.addEventListener('pointerleave', handlePointerLeave, { passive: true });
 
-    const handleResize = () => {
-      if (!container) return;
-      const w = container.clientWidth || 440;
-      const h = container.clientHeight || 360;
+    const resizeObserver = new ResizeObserver((entries) => {
+      const entry = entries[0];
+      if (!entry) return;
+      cachedRect = null;
+      const w = entry.contentRect.width || 440;
+      const h = entry.contentRect.height || 360;
       camera.aspect = w / Math.max(h, 1);
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
-    };
-    window.addEventListener('resize', handleResize);
+    });
+    resizeObserver.observe(container);
 
     let isVisible = true;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        isVisible = Boolean(entries[0]?.isIntersecting);
-      },
-      { threshold: 0.05 }
-    );
-    observer.observe(container);
+    let isTabVisible = !document.hidden;
+    let frameId = 0;
+    let disposed = false;
 
     const clock = new THREE.Clock();
     let elapsed = 0;
-    let frameId = 0;
-    let disposed = false;
 
     const afterDraw = (cb: () => void) => {
       const gl = renderer.getContext() as WebGL2RenderingContext;
       const sync = gl.fenceSync ? gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0) : null;
       gl.flush();
       const poll = () => {
-        if (disposed) return;
+        if (disposed || !isVisible || !isTabVisible) return;
         const state = sync && gl.getSyncParameter ? gl.getSyncParameter(sync, gl.SYNC_STATUS) : gl.SIGNALED;
         if (state === gl.UNSIGNALED) {
           frameId = window.setTimeout(poll, 5);
@@ -209,32 +210,59 @@ export function CrystalGrowthOrb3D() {
       frameId = window.setTimeout(poll, 5);
     };
 
-    const tick = () => {
-      if (disposed) return;
-      const delta = Math.min(clock.getDelta(), 0.1);
-
-      if (isVisible) {
-        elapsed += delta;
-        const targetRotY = elapsed * 0.3 + (pointer.active ? pointer.nx * 0.45 : 0);
-        const targetRotX = Math.sin(elapsed * 0.4) * 0.1 + (pointer.active ? -pointer.ny * 0.25 : 0);
-
-        rootGroup.rotation.y = THREE.MathUtils.damp(rootGroup.rotation.y, targetRotY, 4, delta);
-        rootGroup.rotation.x = THREE.MathUtils.damp(rootGroup.rotation.x, targetRotX, 4, delta);
-        rootGroup.position.y = Math.sin(elapsed * 1.1) * 0.09;
-
-        coreMesh.rotation.y = -elapsed * 0.65;
-        coreMesh.rotation.x = elapsed * 0.4;
-        ring1.rotation.z = elapsed * 0.35;
-        ring2.rotation.z = -elapsed * 0.26;
-
-        renderer.render(scene, camera);
-      }
-
+    const scheduleNext = () => {
+      if (disposed || !isVisible || !isTabVisible) return;
       if (glInfo.isSoftwareGl) {
         afterDraw(tick);
       } else {
         frameId = requestAnimationFrame(tick);
       }
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const next = Boolean(entries[0]?.isIntersecting);
+        if (next && !isVisible && isTabVisible && !disposed) {
+          clock.getDelta();
+          scheduleNext();
+        }
+        isVisible = next;
+      },
+      { threshold: 0.05 }
+    );
+    observer.observe(container);
+
+    const handleVisibility = () => {
+      isTabVisible = !document.hidden;
+      if (isTabVisible && isVisible && !disposed) {
+        clock.getDelta();
+        scheduleNext();
+      } else if (!isTabVisible) {
+        cancelAnimationFrame(frameId);
+        clearTimeout(frameId);
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+
+    const tick = () => {
+      if (disposed || !isVisible || !isTabVisible) return;
+      const delta = Math.min(clock.getDelta(), 0.1);
+      elapsed += delta;
+
+      const targetRotY = elapsed * 0.3 + (pointer.active ? pointer.nx * 0.45 : 0);
+      const targetRotX = Math.sin(elapsed * 0.4) * 0.1 + (pointer.active ? -pointer.ny * 0.25 : 0);
+
+      rootGroup.rotation.y = THREE.MathUtils.damp(rootGroup.rotation.y, targetRotY, 4, delta);
+      rootGroup.rotation.x = THREE.MathUtils.damp(rootGroup.rotation.x, targetRotX, 4, delta);
+      rootGroup.position.y = Math.sin(elapsed * 1.1) * 0.09;
+
+      coreMesh.rotation.y = -elapsed * 0.65;
+      coreMesh.rotation.x = elapsed * 0.4;
+      ring1.rotation.z = elapsed * 0.35;
+      ring2.rotation.z = -elapsed * 0.26;
+
+      renderer.render(scene, camera);
+      scheduleNext();
     };
 
     tick();
@@ -244,9 +272,11 @@ export function CrystalGrowthOrb3D() {
       cancelAnimationFrame(frameId);
       clearTimeout(frameId);
       observer.disconnect();
+      resizeObserver.disconnect();
+      document.removeEventListener('visibilitychange', handleVisibility);
+      container.removeEventListener('pointerenter', handlePointerEnter);
       container.removeEventListener('pointermove', handlePointerMove);
       container.removeEventListener('pointerleave', handlePointerLeave);
-      window.removeEventListener('resize', handleResize);
       renderer.domElement.removeEventListener('webglcontextlost', handleLost);
 
       prismGeo.dispose();
@@ -268,21 +298,5 @@ export function CrystalGrowthOrb3D() {
     };
   }, [glInfo, reducedMotion, contextLost]);
 
-  return (
-    <div ref={containerRef} className="relative h-full w-full min-h-[280px]">
-      {(!glInfo.supported || reducedMotion || contextLost) && (
-        <div
-          className="flex h-full w-full items-center justify-center rounded-2xl border border-[#d6c6f0]/15 bg-gradient-to-br from-[#1a1325] to-[#120d1a]"
-          role="img"
-          aria-label="Rabiu Yustech 3D Growth Core"
-        >
-          <svg viewBox="0 0 220 220" className="h-44 w-44" fill="none" aria-hidden="true">
-            <circle cx="110" cy="110" r="82" stroke="rgba(185,243,76,0.4)" strokeWidth="1.2" />
-            <circle cx="110" cy="110" r="62" stroke="rgba(155,107,255,0.45)" strokeWidth="1.2" strokeDasharray="4 6" />
-            <path d="M68 158L110 56L152 158H126L110 116L94 158H68Z" stroke="#b9f34c" strokeWidth="2" />
-          </svg>
-        </div>
-      )}
-    </div>
-  );
+  return <div ref={containerRef} className="relative h-full w-full min-h-[220px]" />;
 }
